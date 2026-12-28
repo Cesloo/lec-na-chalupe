@@ -5,11 +5,11 @@
   let rend; try { rend = new T.WebGLRenderer({ canvas: C, antialias: !dotyk || devicePixelRatio < 2, powerPreference: 'high-performance' }); } catch (e) { $('jdi').textContent = 'Hru tady nejde spustit'; $('pruhB').hidden = true; $('proc').hidden = false; throw e; }
   rend.outputEncoding = T.sRGBEncoding; rend.toneMapping = T.ACESFilmicToneMapping; rend.autoClear = false; if (!dotyk) OBRAZ.start(rend);
   // stupně kvality: hustota bodů, vyhlazení, úprava hotového obrazu, nejvíc bodů celkem (miliony)
-  const UROVNE = dotyk ? [[1.5, 0, 0, 2.2], [1.25, 0, 0, 1.6], [1, 0, 0, 1.2], [.85, 0, 0, .9], [.7, 0, 0, .6]] : [[1.75, 4, 1, 6], [1.25, 4, 1, 3], [1, 2, 1, 2.1], [1, 0, 0, 1.7], [.75, 0, 0, 1]];
+  const UROVNE = dotyk ? [[1.5, 0, 0, 2.2], [1.25, 0, 0, 1.6], [1, 0, 0, 1.2], [.85, 0, 0, .9], [.7, 0, 0, .6]] : [[2, 0, 1, 8], [1.5, 0, 1, 4.4], [1.1, 0, 1, 2.6], [1, 0, 0, 1.7], [.75, 0, 0, 1]];
   const karta = (() => { try { const g = rend.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); } catch { return ''; } })(), kartaJm = (/ANGLE \([^,]*, ([^,(]*)/.exec(karta)?.[1] || karta).replace(/\b(Direct3D.*|OpenGL.*|Vulkan.*)$/, '').trim().slice(0, 60), slabaKarta = /Intel|UHD|Iris|SwiftShader|Basic Render|Radeon\(TM\) Graphics|Vega/i.test(karta) && !/Arc\(TM\) [AB]\d/i.test(karta);
   const kam = new T.PerspectiveCamera(74, 1, .05, 420); kam.rotation.order = 'YXZ';
   const N = { citl: 1, citlZ: 1, pomoc: 1, pruh: .7, tl: {}, obt: 1, zvuk: 1, mys: 5, psi: 3, par: 1, gran: 1, rez: 'spolu', cas: 'meni', poc: 'meni', zb1: 'ak', zb2: 'colt', kval: 'auto', akP: '0', akG: '0', fps: 0 }; try { Object.assign(N, JSON.parse(localStorage.getItem('reka-hra') || '{}')); } catch {} const uloz = () => { try { localStorage.setItem('reka-hra', JSON.stringify(N)); } catch {} };
-  let ur = 0; const urov = () => ({ vysoka: 0, stredni: 2, nizka: 3 })[N.kval] ?? mez(N.kvA ?? (slabaKarta ? 2 : 1), 0, UROVNE.length - 1);
+  let ur = 0; const urov = () => ({ vysoka: 0, stredni: 2, nizka: 3 })[N.kval] ?? mez(N.kvB ?? (slabaKarta ? 2 : 1), 0, UROVNE.length - 1);
   const nastavObraz = u => { ur = u; const [p, vz, uprava, mpx] = UROVNE[u]; OBRAZ.vzorku = vz; OBRAZ.zap = !!uprava && !!OBRAZ.jde; SVETLO.u.uDet.value = u < 3 ? 1 : 0; PRIRODA.dosah([1, 1, .85, .65, .5][u]); STROMY.uroven((dotyk ? [30, 25, 20, 16, 12] : [52, 44, 34, 26, 18])[u]); rend.setPixelRatio(Math.min(p, devicePixelRatio, Math.sqrt(mpx * 1e6 / (innerWidth * innerHeight)))); velikost(); };
   // ---- barvy bez světelné mapy: myslivci, zbraň v ruce
   const mVen = STIN(), mRuka = STIN(1.05), mDum = mVen, V3 = THREE.Vector3, SV = SVETLO;
@@ -393,13 +393,15 @@
   const dvereTed = () => S.nejblizsiDvere(h.x + -Math.sin(h.yaw) * .6, h.y, h.z - Math.cos(h.yaw) * .6, 1.7);
   // ---- hlavní smyčka
   // smyčka měří, kolik snímků stíhá, a když nestíhá, ubere kvalitu; v průběhu hry ji nezvedá, aby obraz neposkočil
-  let min = 0, klidDo = 0, mereni = [], fpsT = 0, fpsN = 0;
+  let min = 0, klidDo = 0, mereni = [], ubral = null, strop = 0, fpsT = 0, fpsN = 0;
   function smycka(t) {
     requestAnimationFrame(smycka); const ms = t - min || 16; min = t; H.snimek(Math.min(.05, ms / 1000));
     fpsT += ms; fpsN++; if (fpsT > 500) { H.fps = Math.round(1000 * fpsN / fpsT); fpsT = fpsN = 0; const e = $('fps'); if (!e.hidden) e.textContent = `${H.fps} snímků/s`; }
     if (N.kval !== 'auto' || stav !== 'hra' || t < klidDo || ms > 400) { if (stav !== 'hra') { klidDo = t + 1200; mereni = []; } return; }
     mereni.push(ms); if (mereni.length < 45) return; const m = mereni.sort((a, b) => a - b), stred = m[22], horsi = m[38]; mereni = [];
-    const o = stred > 34 ? 2 : stred > 20.5 || horsi > 30 ? 1 : 0; if (o && ur < UROVNE.length - 1) { N.kvA = Math.min(UROVNE.length - 1, ur + o); uloz(); nastavObraz(N.kvA); klidDo = t + 1500; }
+    // když ubrání nepomohlo, brzdí něco jiného (úsporný režim, omezený displej): vrátí se hezčí obraz a dál se neubírá
+    if (ubral && stred > ubral.stred * .88) { strop = stred; N.kvB = ubral.ur; ubral = null; uloz(); nastavObraz(N.kvB); klidDo = t + 1500; return; } ubral = null;
+    const o = stred < strop * 1.25 ? 0 : stred > 34.5 ? 2 : stred > 20.5 || horsi > 30 ? 1 : 0; if (o && ur < UROVNE.length - 1) { ubral = { ur, stred }; N.kvB = Math.min(UROVNE.length - 1, ur + o); uloz(); nastavObraz(N.kvB); klidDo = t + 1500; }
   }
   function krok(dt) {
     cas += dt; SV.krok(dt, kam, !SIT.klient); SIT.krok(dt); if (dalsiZa > 0 && (dalsiZa -= dt) <= 0) dalsiLec(); while (fronta2.length) fronta2.shift()(); if (raz > 1e-5) { const q = raz * Math.min(1, dt * 8); raz -= q; h.pit -= q; } if (dotyk && N.pomoc && (mys || zoom)) pritahni(dt); krokHrace(dt); kam.position.set(h.x, h.y + h.oko, h.z); if (uder && (uder[0] -= dt) <= 0) { const u = uder[1]; uder = null; u(); } const z = zb(); if (h.nabiji && cas >= nabijiDo) dobito();
@@ -486,7 +488,7 @@
   // nastavení hry před začátkem: počty plus a minus, ostatní výběrem
   const volby = () => { for (const e of document.querySelectorAll('[data-poc]')) e.querySelector('b').textContent = N[e.dataset.poc]; for (const e of document.querySelectorAll('select[data-vol]')) e.value = N[e.dataset.vol]; for (const [k, i] of [['par', 'akPr'], ['gran', 'akGr']]) $(i).hidden = !N[k]; $('sGran').setAttribute('aria-pressed', !!N.gran); $('sGran').textContent = N.gran ? 'Gran jde se mnou' : 'Gran hlídá doma'; SIT.nast?.(); }; H.volby = volby;
   for (const e of document.querySelectorAll('[data-poc]')) e.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => { const k = e.dataset.poc; N[k] = mez(N[k] + (i ? 1 : -1), 0, +e.dataset.max); if (!SIT.on && !N.mys && !N.psi) N[k === 'mys' ? 'psi' : 'mys'] = 1; uloz(); volby(); })); for (const e of document.querySelectorAll('select[data-vol]')) e.addEventListener('change', () => { N[e.dataset.vol] = e.value; uloz(); volby(); }); $('sGran').addEventListener('click', () => { N.gran = N.gran ? 0 : 1; uloz(); volby(); }); $('menu').addEventListener('click', () => ukaz('uvod')); $('menu2').addEventListener('click', () => ukaz('uvod')); volby();
-  $('kval').addEventListener('change', e => { N.kval = e.target.value; if (N.kval === 'auto') delete N.kvA; uloz(); nastavObraz(urov()); nast(); }); $('fpsB').addEventListener('click', () => { N.fps = N.fps ? 0 : 1; uloz(); nast(); });
+  $('kval').addEventListener('change', e => { N.kval = e.target.value; if (N.kval === 'auto') delete N.kvB; uloz(); nastavObraz(urov()); nast(); }); $('fpsB').addEventListener('click', () => { N.fps = N.fps ? 0 : 1; uloz(); nast(); });
   $('citl').addEventListener('input', e => { N.citl = +e.target.value; uloz(); }); $('citlZ').addEventListener('input', e => { N.citlZ = +e.target.value; uloz(); }); $('pomoc').addEventListener('click', () => { N.pomoc = N.pomoc ? 0 : 1; uloz(); nast(); }); for (const b of document.querySelectorAll('[data-obt]')) b.addEventListener('click', () => { N.obt = +b.dataset.obt; uloz(); nast(); }); for (const b of document.querySelectorAll('.zvuk')) b.addEventListener('click', () => { N.zvuk = N.zvuk ? 0 : 1; Z.ztlum(!N.zvuk); uloz(); nast(); }); nast();
   $('jdi').addEventListener('click', () => { try { speechSynthesis.getVoices(); } catch {} if (dotyk && !document.fullscreenElement) document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => {}); spust(); }); $('dal').addEventListener('click', dal); $('znovu').addEventListener('click', () => spust()); $('odznova').addEventListener('click', () => spust());
   // ---- načtení
