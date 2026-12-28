@@ -60,10 +60,10 @@
   P.nacti = async (json, obr, l) => { lehke = l; const [K] = await Promise.all([json('pohyb.json'), ...[...LIDE, ...PSI].map(j => model(j, json, obr))]); KLIP = K.c; for (const k of Object.values(KLIP)) k.Q = new Int16Array(bajty(k.q)); };
 
   // ---- sestavení postavy
-  function kostra(jm, G) { const m = MOD[jm], K = m.k.map((k, i) => { const b = new T.Bone(); b.name = k; b.position.copy(m.rel[i]); return b; }); m.r.forEach((r, i) => (r < 0 ? G : K[r]).add(K[i])); const S = new T.Skeleton(K, m.inv), t = new T.SkinnedMesh(m.G, m.mat); t.bind(S, new T.Matrix4()); G.add(t); const tela = [t];
+  function kostra(jm, G) { const m = MOD[jm], K = m.k.map((k, i) => { const b = new T.Bone(); b.name = k; b.position.copy(m.rel[i]); return b; }); m.r.forEach((r, i) => (r < 0 ? G : K[r]).add(K[i])); const S = new T.Skeleton(K, m.inv), t = new T.SkinnedMesh(m.G, m.mat); t.bind(S, new T.Matrix4()); G.add(t); if (g.STINY.jede) t.layers.enable(g.STINY.vrstva); const tela = [t];
     for (const s of m.slupky) { const q = new T.SkinnedMesh(m.G, s); q.bind(S, t.bindMatrix); G.add(q); tela.push(q); }
     let st = null; if (P.stiny && !lehke) { st = new T.SkinnedMesh(m.G, stinM()); st.bind(S, t.bindMatrix); st.renderOrder = 1; st.frustumCulled = false; G.add(st); }
-    const s_ = { slun: 1, hori: 0 }; for (const q of tela) q.onBeforeRender = (r_, sc_, c_, g_, mt) => { mt.uniforms.sluno.value = s_.slun; mt.uniforms.hori.value = s_.hori; mt.uniformsNeedUpdate = true; };
+    const s_ = { slun: 1, hori: 0 }; for (const q of tela) q.onBeforeRender = (r_, sc_, c_, g_, mt) => { if (!mt.uniforms) return; mt.uniforms.sluno.value = s_.slun; mt.uniforms.hori.value = s_.hori; mt.uniformsNeedUpdate = true; };
     return { m, K, S, telo: t, tela, st, sv: s_, qM: K.map(Q), pM: K.map(() => V()), qL: K.map(Q) }; }
   const kotva = (s, k, x, y, z) => { const o = new T.Group(), h = s.m.hl[s.m.ix[k]]; o.position.set(x - h.x, y - h.y, z - h.z); s.K[s.m.ix[k]].add(o); return o; };
   const PAZE = {}; { const e = new T.BufferGeometry(); e.setAttribute('position', new T.BufferAttribute(new Float32Array(9), 3)); e.setAttribute('color', new T.BufferAttribute(new Float32Array(9), 3)); e.setAttribute('normal', new T.BufferAttribute(new Float32Array(9), 3)); e.setAttribute('povrch', new T.BufferAttribute(new Float32Array(3), 1)); PAZE.nic = e; }
@@ -128,7 +128,7 @@
     if (mrt) { ruka(s, 'R', bod(cilK.set(...D_.r)).clone(), sm_(V(-.12, -.2, -1)), sm_(V(-.1, 1, -.28)), polV.set(.55, -1, .35)); if (D_.l) ruka(s, 'L', bod(cilK.set(...D_.l)).clone(), sm_(V(.62, .3, -.72)), sm_(V(-.75, .12, -.62)), polV.set(-.45, -1, .1)); }
     // zranění: úraz ramene, levá ruka klesá
     zapis(s); b.G.position.set(b.x, b.yz, b.z); b.G.rotation.set(0, b.a, 0); stin(b, cas); };
-  P.stin = stin; function stin(b, cas) { const sv = b.sk.sv; sv.hori += ((b.hori > cas ? 1 : 0) - sv.hori) * .15; const S = b.sk.st, L = SVETLO.u, sl = (1 - L.uMrak.value) * (1 - L.uNoc.value * .75), f = P.podStin?.(b); if (f) sv.slun += ((f.stinu ? .12 : 1) - sv.slun) * .12; if (S) { S.visible = sl > .08 && !!f && !f.stinu && b.blizko !== 0; if (b.pusS) b.pusS.visible = S.visible; if (S.visible) { const u = S.material.uniforms; u.zem.value.set(b.x, f.y, b.z); u.nz.value.set(...f.n); u.sila.value = .46 * sl; } } b.stin.position.set(b.x, (b.yz ?? b.y) + .025, b.z); b.stin.visible = b.zem && !(S && S.visible && b.blizko); }
+  P.stin = stin; function stin(b, cas) { const sv = b.sk.sv; sv.hori += ((b.hori > cas ? 1 : 0) - sv.hori) * .15; const S = b.sk.st, L = SVETLO.u, sl = (1 - L.uMrak.value) * (1 - L.uNoc.value * .75), f = P.podStin?.(b); if (f) sv.slun += ((f.stinu ? .12 : 1) - sv.slun) * .12; if (S) { S.visible = !(g.STINY.jede && g.STINY.co && P.mapa) && sl > .08 && !!f && !f.stinu && b.blizko !== 0; if (b.pusS) b.pusS.visible = S.visible; if (S.visible) { const u = S.material.uniforms; u.zem.value.set(b.x, f.y, b.z); u.nz.value.set(...f.n); u.sila.value = .46 * sl; } } b.stin.position.set(b.x, (b.yz ?? b.y) + .025, b.z); b.stin.visible = b.zem && !(S && S.visible && b.blizko); b.stin.scale.y = 1; }
 
   // ---- volný pád: trup je tuhé těleso z fyziky, končetiny a hlava visí na kloubech
   const CL = [['L UpperArm', 'L Forearm', 'L Hand', 0, 0, 1], ['R UpperArm', 'R Forearm', 'R Hand', 0, 0, 1], ['L Thigh', 'L Calf', 'L Foot', 0, 0, -1], ['R Thigh', 'R Calf', 'R Foot', 0, 0, -1]];

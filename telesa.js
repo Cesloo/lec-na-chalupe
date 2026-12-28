@@ -14,7 +14,7 @@
   // ---- nové těleso; h = poloviční rozměry, valec = osa válce (0–2) nebo -1
   TL.nove = (H, p, q, h, o = {}) => {
     const m = o.m || Math.max(.15, Math.min(400, 8 * h[0] * h[1] * h[2] * (HUST[o.druh] || 450) * (o.plnost || 1))), I = [m / 3 * (h[1] ** 2 + h[2] ** 2), m / 3 * (h[0] ** 2 + h[2] ** 2), m / 3 * (h[0] ** 2 + h[1] ** 2)].map(x => 1 / Math.max(x, m * .0012));
-    const t = { H, p: p.clone(), q: q.clone(), v: V(), w: V(), h, m, I, R: Math.hypot(...h), rm: Math.min(...h), e: ODRAZ[o.druh] ?? .2, mu: .55, valec: o.valec ?? -1, druh: o.druh || 'drevo', klid: 0, spi: false, t: 0, zivot: o.zivot || 1e9, geo: o.geo || [], vec: null, tichy: o.tichy, typ: o.typ }; H.position.copy(p); H.quaternion.copy(q); S.sc.add(H); TL.seznam.push(t);
+    const t = { H, p: p.clone(), q: q.clone(), v: V(), w: V(), h, m, I, R: Math.hypot(...h), rm: Math.min(...h), e: ODRAZ[o.druh] ?? .2, mu: .55, valec: o.valec ?? -1, druh: o.druh || 'drevo', klid: 0, spi: false, t: 0, zivot: o.zivot || 1e9, geo: o.geo || [], vec: null, tichy: o.tichy, typ: o.typ }; H.position.copy(p); H.quaternion.copy(q); S.sc.add(H); g.STINY.pridej(H); TL.seznam.push(t);
     if (TL.seznam.length > MAX) { const x = TL.seznam.find(z => !z.typ && !z.vec) || TL.seznam.find(z => !z.typ); if (x && x !== t) smaz(x); } return t; };
   function smaz(t) { const i = TL.seznam.indexOf(t); if (i < 0) return; TL.seznam.splice(i, 1); S.sc.remove(t.H); for (const G of t.geo) G.index = null; if (t.vec) t.vec.telo = null; t.pryc = true; }
   TL.smaz = smaz;

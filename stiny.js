@@ -1,0 +1,21 @@
+// Stíny pohyblivých věcí (jen počítač): ve dne od slunce, v noci od nejbližší venkovní lampy
+(function (g) {
+  'use strict';
+  const T = THREE, dotyk = matchMedia('(pointer:coarse)').matches, u = g.SVETLO.u, X = g.STINY = { jede: false, vrstva: 5 }, R = 15, N = 2048, V = new T.Vector3(), D = new T.Vector3(-.45, .545, .71).normalize(), POL = new T.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1);
+  Object.assign(u, { uTm: { value: null }, uTM: { value: new T.Matrix4() }, uTs: { value: new T.Vector2() } });
+  X.GLSL = dotyk ? '' : `uniform sampler2D uTm; uniform mat4 uTM; uniform vec2 uTs;
+    float tmaJ(vec3 p, vec3 n) { if (uTs.x + uTs.y < .01) return 0.; vec4 q = uTM * vec4(p + n * .05, 1.); if (q.w <= 0.) return 0.; q.xyz /= q.w; vec2 k = abs(q.xy - .5); float o = max(k.x, k.y); if (o > .497 || q.z > 1.) return 0.; float s = 0., b = ${(1.6 / N).toFixed(6)}, a = hJ(p * 91.) * 6.283, c = cos(a), d = sin(a); mat2 r = mat2(c, d, -d, c);
+      for (int i = 0; i < 6; i++) { float f = float(i); vec2 v = r * vec2(cos(f * 2.4), sin(f * 2.4)) * sqrt(f + .5) * b * .62; s += step(textureLod(uTm, q.xy + v, 0.).r + .0009, q.z); } return s / 6. * smoothstep(.497, .42, o); }\n`;
+  let rend, sc, cil, kS, kL, mat, dalsi = 0, mVen;
+  X.start = (r, scena, m) => { if (dotyk || !r.capabilities.isWebGL2) return; rend = r; sc = scena; mVen = m; const t = new T.DepthTexture(N, N, T.UnsignedIntType); cil = new T.WebGLRenderTarget(N, N, { minFilter: T.NearestFilter, magFilter: T.NearestFilter, depthTexture: t }); u.uTm.value = t; kS = new T.OrthographicCamera(-R, R, R, -R, 1, 90); kL = new T.PerspectiveCamera(128, 1, .35, 30); for (const k of [kS, kL]) k.layers.set(X.vrstva); mat = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide, fog: false }); X.jede = true; };
+  X.krok = (h, SV, cas) => {
+    if (!X.jede) return; const den = 1 - SV.noc, s = Math.max(0, den * (1 - .9 * u.uMrak.value) * (1 - .3 * u.uVec.value)); let k = null, L = null; u.uTs.value.set(0, 0);
+    if (s > .06) { k = kS; const q = R * 2 / N * 8; k.position.set(Math.round(h.x / q) * q, Math.round(h.y / q) * q, Math.round(h.z / q) * q).addScaledVector(D, 45); k.up.set(0, 1, 0); k.lookAt(V.copy(k.position).sub(D)); u.uTs.value.x = Math.min(1, s * 1.15); }
+    else if (SV.noc > .3) { let m = 26; for (const l of SV.lampy) if (!l.uv && !l.zhasla && l.r > 5) { const d = Math.hypot(l.p.x - h.x, l.p.z - h.z); if (d < m) { m = d; L = l; } } if (L) { k = kL; k.far = L.r * 1.2; k.updateProjectionMatrix(); k.position.copy(L.p); k.position.y -= .12; k.up.set(0, 0, 1); k.lookAt(V.set(L.p.x + (h.x - L.p.x) * .25, L.p.y - 4, L.p.z + (h.z - L.p.z) * .25)); u.uTs.value.y = .8; } }
+    X.co = L ? 'lampa' : k ? 'slunce' : ''; if (!k) return;
+    if (cas > dalsi || cas < dalsi - 5) { dalsi = cas + .6; for (const o of sc.children) o.traverse(q => { if (q.material === mVen) q.layers.enable(X.vrstva); }); }
+    k.updateMatrixWorld(); u.uTM.value.copy(POL).multiply(k.projectionMatrix).multiply(k.matrixWorldInverse); const c = rend.getRenderTarget(), b = sc.background, f = sc.fog, e = rend.shadowMap.autoUpdate; sc.fog = null; sc.overrideMaterial = mat; rend.setRenderTarget(cil); rend.clear(); rend.render(sc, k); sc.overrideMaterial = null; sc.fog = f; rend.setRenderTarget(c);
+  };
+  X.ladit = () => { const f = new T.WebGLRenderTarget(64, 64), S = new T.Scene(), m = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: { t: u.uTm }, vertexShader: 'varying vec2 v; void main() { v = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: 'uniform sampler2D t; varying vec2 v; void main() { gl_FragColor = vec4(vec3(texture2D(t, v).r), 1.); }', depthTest: false })); m.layers.enable(5); m.frustumCulled = false; S.add(m); rend.setRenderTarget(f); rend.render(S, kS); const a = new Uint8Array(64 * 64 * 4); rend.readRenderTargetPixels(f, 0, 0, 64, 64, a); rend.setRenderTarget(null); let mi = 255, n = 0; for (let i = 0; i < a.length; i += 4) { mi = Math.min(mi, a[i]); if (a[i] < 254) { n++; (X.px ||= []).push([i / 4 % 64, i / 256 | 0, a[i] / 255]); } } return [mi, n]; };
+  X.pridej = o => { if (X.jede) o.traverse(q => { if (q.isMesh) q.layers.enable(X.vrstva); }); };
+})(window);
