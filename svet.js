@@ -8,7 +8,7 @@
   const bajt = { d: 0, c: 24.5e6 }; S.postup = () => {};
   async function stahni(u) {
     const z = g.HRA_DATA && g.HRA_DATA[u]; if (z) { const b = atob(z), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); bajt.d += a.length; S.postup(Math.min(1, bajt.d / bajt.c)); await new Promise(r => setTimeout(r)); if (a[0] === 31 && a[1] === 139) return new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).blob(); return new Blob([a], { type: u.endsWith('webp') ? 'image/webp' : u.endsWith('jpg') ? 'image/jpeg' : '' }); }
-    const r = await fetch(u); if (!r.ok) throw new Error('Nejde načíst ' + u); const R = r.body.getReader(), K = []; for (;;) { const { done, value } = await R.read(); if (done) break; K.push(value); bajt.d += value.length; S.postup(Math.min(1, bajt.d / bajt.c)); } return new Blob(K);
+    const r = await fetch(u + (g.SOUB?.[u] ? '?' + g.SOUB[u] : '')); if (!r.ok) throw new Error('Nejde načíst ' + u); const R = r.body.getReader(), K = []; for (;;) { const { done, value } = await R.read(); if (done) break; K.push(value); bajt.d += value.length; S.postup(Math.min(1, bajt.d / bajt.c)); } return new Blob(K);
   }
   const json = async u => JSON.parse(await (await stahni(u)).text());
   // na mobilu se obrázky hned zmenší na polovinu a rozbalují se po jednom, jinak telefonu dojde paměť
