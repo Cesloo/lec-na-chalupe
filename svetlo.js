@@ -2,9 +2,10 @@
 (function (g) {
   'use strict';
   const T = THREE, dotyk = matchMedia('(pointer:coarse)').matches, NL = dotyk ? 4 : 6, NK = dotyk ? 3 : 6, V4 = n => Array.from({ length: n }, () => new T.Vector4()), v = x => ({ value: x });
-  const u = { uVen: v(new T.Vector3(1, 1, 1)), uVni: v(new T.Vector3(1, 1, 1)), uNoc: v(0), uMrak: v(0), uMokro: v(0), uBlesk: v(0), uMlB: v(new T.Vector3(.7, .76, .8)), uMl: v(0), uCas: v(0), uLp: v(V4(NL)), uLb: v(V4(NL)), uKp: v(V4(NK)), uKd: v(V4(NK)), uKb: v(V4(NK)) };
+  const u = { uVen: v(new T.Vector3(1, 1, 1)), uVni: v(new T.Vector3(1, 1, 1)), uNoc: v(0), uMrak: v(0), uMokro: v(0), uBlesk: v(0), uSnih: v(0), uMlB: v(new T.Vector3(.7, .76, .8)), uMl: v(0), uCas: v(0), uLp: v(V4(NL)), uLb: v(V4(NL)), uKp: v(V4(NK)), uKd: v(V4(NK)), uKb: v(V4(NK)) };
   // uLp místo a dosah, uLb barva a 1 = uvnitř; uKp místo a dosah, uKd směr a kosinus úhlu, uKb barva a 1 = uvnitř
-  const GLSL = `uniform vec3 uVen, uVni, uMlB; uniform float uNoc, uMrak, uMokro, uBlesk, uMl, uCas; uniform vec4 uLp[${NL}], uLb[${NL}], uKp[${NK}], uKd[${NK}], uKb[${NK}];
+  const GLSL = `uniform vec3 uVen, uVni, uMlB; uniform float uNoc, uMrak, uMokro, uBlesk, uSnih, uMl, uCas; uniform vec4 uLp[${NL}], uLb[${NL}], uKp[${NK}], uKd[${NK}], uKb[${NK}];
+    float hJ(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); } float n3J(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(hJ(i), hJ(i + vec3(1, 0, 0)), f.x), mix(hJ(i + vec3(0, 1, 0)), hJ(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(hJ(i + vec3(0, 0, 1)), hJ(i + vec3(1, 0, 1)), f.x), mix(hJ(i + vec3(0, 1, 1)), hJ(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
     float vKvadru(vec3 q, vec3 a, vec3 b) { vec3 s = step(a, q) * step(q, b); return s.x * s.y * s.z; }
     float uvnitrJ(vec3 q) { float s = -q.x, t = -q.z, s2 = (s - 7.904) * .92254 - t * .38591, t2 = (s - 7.904) * .38591 + t * .92254;
       float a = step(7.24, s) * step(s, 9.) * step(.05, t) * step(t, 5.03), b = step(-.3, s2) * step(s2, 5.95) * step(.05, t2) * step(t2, 5.);
@@ -21,14 +22,14 @@
   SV.POPIS = { jasno: 'Jasno', oblacno: 'Zataženo', mlha: 'Mlha', dest: 'Déšť', bourka: 'Bouřka', snih: 'Sněží' };
   const dalsi = { jasno: ['oblacno', 'mlha'], oblacno: ['dest', 'snih', 'bourka', 'jasno'], mlha: ['jasno', 'oblacno'], dest: ['bourka', 'oblacno', 'mlha'], bourka: ['dest', 'jasno'], snih: ['oblacno', 'jasno'] };
   const w = POC.jasno.slice(); let pocT = 70, blT = 6, bl = 0; const sm = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, mix3 = (o, a, b, k) => { o.x = a[0] + (b[0] - a[0]) * k; o.y = a[1] + (b[1] - a[1]) * k; o.z = a[2] + (b[2] - a[2]) * k; return o; };
-  let kopule, dest, snih, sc;
-  SV.nastav = (hod, jm, hned) => { if (hod != null) SV.hod = hod; if (jm) { SV.jm = jm; pocT = 80; } if (hned) for (let i = 0; i < 6; i++) w[i] = POC[SV.jm][i]; };
+  let kopule, dest, snih, sc, hned_ = 0;
+  SV.nastav = (hod, jm, hned) => { if (hod != null) SV.hod = hod; if (jm) { SV.jm = jm; pocT = 80; } if (hned) hned_ = 1; if (hned) for (let i = 0; i < 6; i++) w[i] = POC[SV.jm][i]; };
   SV.krok = (dt, kam, ridim = true) => {
     u.uCas.value = (u.uCas.value + dt) % 1000; if (ridim && SV.rezim === 'meni') SV.hod = (SV.hod + dt / 42) % 24; if (ridim && SV.pocRezim === 'meni' && (pocT -= dt) < 0) { const D = dalsi[SV.jm]; SV.jm = D[Math.random() * D.length | 0]; pocT = 55 + Math.random() * 50; }
     const c = POC[SV.jm], k = Math.min(1, dt * .22); for (let i = 0; i < 6; i++) w[i] += (c[i] - w[i]) * k; const H = SV.hod, den = sm(5.8, 7.6, H) * (1 - sm(17.2, 19.2, H)), vecer = sm(5.6, 6.6, H) * (1 - sm(6.9, 8.2, H)) + sm(16.6, 17.9, H) * (1 - sm(18.3, 19.4, H)), mr = Math.min(1, w[0]);
     blT -= dt; if (w[4] > .5 && blT < 0) { blT = 5 + Math.random() * 9; bl = 1; SV.hrom?.(.6 + Math.random() * 1.8); } bl = Math.max(0, bl - dt * 2.6); const B = bl > 0 ? bl * (.55 + .45 * Math.sin(bl * 37)) : 0;
     const V = mix3(u.uVen.value, [.014, .02, .036], [1, 1, 1], den); V.x += .62 * vecer * (1 - den) * .8; V.y += .3 * vecer * (1 - den) * .8; V.z += .16 * vecer * (1 - den) * .8; V.z *= 1 - .35 * vecer; V.y *= 1 - .14 * vecer; const ob = 1 - .45 * mr; V.x = V.x * ob + B * .8; V.y = V.y * ob * 1.02 + B * .9; V.z = V.z * ob * 1.1 + B * 1.1;
-    SV.noc = u.uNoc.value = 1 - sm(.25, .75, den * (1 - .3 * mr)); mix3(u.uVni.value, [.6, .46, .29], [1, 1, 1], den); if (mr) u.uVni.value.multiplyScalar(1 - .22 * mr * den); u.uMrak.value = mr; u.uMokro.value = w[5]; u.uBlesk.value = B; u.uMl.value = w[1] * (1 + SV.noc * .35); SV.prsi = w[2]; SV.expo = 1 + 2.1 * (1 - den) * (1 - .55 * vecer);
+    SV.noc = u.uNoc.value = 1 - sm(.25, .75, den * (1 - .3 * mr)); mix3(u.uVni.value, [.6, .46, .29], [1, 1, 1], den); if (mr) u.uVni.value.multiplyScalar(1 - .22 * mr * den); u.uMrak.value = mr; u.uMokro.value = w[5]; u.uSnih.value = hned_ ? w[3] : Math.max(0, Math.min(1, u.uSnih.value + dt * (w[3] > .4 ? w[3] / 45 : -(.012 + w[5] * .03)))); hned_ = 0; u.uBlesk.value = B; u.uMl.value = w[1] * (1 + SV.noc * .35); SV.prsi = w[2]; SV.expo = 1 + 2.1 * (1 - den) * (1 - .55 * vecer);
     const m = mix3(u.uMlB.value, [.02, .026, .042], [.72, .77, .8], den); m.x += .3 * vecer * (1 - mr * .6); m.y += .15 * vecer * (1 - mr * .6); m.z += .08 * vecer; m.multiplyScalar(1 - .12 * mr * (1 - w[3])); m.x += B * .25; m.y += B * .27; m.z += B * .33; if (sc) { sc.fog.density = u.uMl.value; sc.fog.color.setRGB(m.x, m.y, m.z); }
     if (!kopule) return; kopule.position.copy(kam.position); dest.visible = w[2] > .03; snih.visible = w[3] > .03; dest.material.uniforms.sila.value = w[2]; snih.material.uniforms.sila.value = w[3];
     // do shaderu se vejde jen pár nejbližších lamp a čelovek

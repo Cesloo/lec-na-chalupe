@@ -75,7 +75,7 @@
   function zrus(id) { const p = hrac(id); if (p) { H.pryc(p); p.zn.material.map.dispose(); p.zn.material.dispose(); SIT.hraci.delete(id); } }
   function poloha(id, d) { let p = hrac(id); d = d.map(cislo); if (!p) { const k = [...sez.keys()].indexOf(id); p = H.telo(-1 - k % 3, false, d[0], d[1], d[2], 'ak'); Object.assign(p, { sit: id, jmeno: jm(id), partak: false, stred: 1.1, mir: 1, bubT: -9, lezi: 0, zdr: 100, zi: -1 }); p.cil_ = d; SIT.hraci.set(id, p); }
     const nep = SIT.nep(id), klic = jm(id) + nep; if (p.klic !== klic) { p.klic = klic; if (p.zn) { p.G.remove(p.zn); p.zn.material.map.dispose(); p.zn.material.dispose(); } p.zn = cedule(jm(id), nep ? '#ff8a66' : '#a8e08a'); p.zn.material.depthTest = nep; p.G.add(p.zn); }
-    p.cil_ = d; p.kdy = performance.now(); p.zdr = d[7]; p.lezi = d[7] > 0 ? 0 : 1; const g = H.ZB[d[6]]?.svet; if (g && p.zi !== d[6]) { p.zi = d[6]; p.pus.m.geometry = g; } }
+    p.cil_ = d; p.kdy = performance.now(); p.zdr = d[7]; p.lezi = d[7] > 0 ? 0 : 1; const g = H.ZB[d[6]]?.svet; if (g && p.zi !== d[6]) { p.zi = d[6]; p.pus.m.geometry = g; p.zbr = H.ZB[d[6]].id; } }
   const uhel = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
   // plynulý přechod k poslední známé poloze
   function posun(b, x, y, z, a, dt) { const k = Math.min(1, dt * 13); if (Math.hypot(x - b.x, y - b.y, z - b.z) > 5) { b.x = x; b.y = y; b.z = z; b.yz = undefined; } b.x += (x - b.x) * k; b.y += (y - b.y) * k; b.z += (z - b.z) * k; b.a = uhel(b.a, a, k); }
@@ -88,7 +88,7 @@
     for (const q of d.p) { let b = H.parta.find(w => w.pi === q[0]); if (!b) { b = H.telo(-1 - q[0], false, q[1], q[2], q[3], ['uzi', 'ak', 'm870'][q[0]]); Object.assign(b, { partak: true, jmeno: 'Parťák', zdr: 160, stred: 1.1, lezi: 0, bubT: -9, pi: q[0] }); b.zn = H.znacka('#7cc4f0'); b.G.add(b.zn); H.parta.push(b); } b.cil_ = q; b.lezi = q[8]; }
     if (d.g) { let g = H.gran(); if (!g) { g = H.teloPsa(0, d.g[0], d.g[1], d.g[2]); Object.assign(g, { jmeno: 'Gran', zdr: 130, lezi: 0 }); g.zn = H.znacka('#f3b64a'); g.zn.position.y = 1.15; g.G.add(g.zn); H.prevezmi({ gran: g }); } g.cil_ = d.g; g.lezi = d.g[6]; } }
   function loutky(dt) { for (const b of H.boti) if (b.zdr > 0 && b.cil_) { const q = b.cil_; posun(b, q[3], q[4], q[5], q[6], dt); b.v = q[7]; if ((b.dal -= dt) < 0) { b.dal = .3; b.vidiHrace = H.primyPohled(b.x, b.y + (b.pes ? .5 : 1.5), b.z); } if (b.pes) { if (q[10] > b.kous + .4) b.kous = q[10]; H.pozaPsa(b, dt); } else { b.dup = q[8]; b.mir = q[9]; H.poza(b, dt, 0); } }
-    for (const b of H.parta) if (b.cil_) { const q = b.cil_; posun(b, q[1], q[2], q[3], q[4], dt); b.v = q[5]; b.dup = q[6]; b.mir = q[7]; H.poza(b, dt, 0); if (b.lezi) b.hlava.rotation.x = -.5; b.G.visible = Math.hypot(b.x - h.x, b.z - h.z) > .75 || Math.abs(h.y - b.y) > 1.2; }
+    for (const b of H.parta) if (b.cil_) { const q = b.cil_; posun(b, q[1], q[2], q[3], q[4], dt); b.v = q[5]; b.dup = q[6]; b.mir = q[7]; H.poza(b, dt, 0); b.G.visible = Math.hypot(b.x - h.x, b.z - h.z) > .75 || Math.abs(h.y - b.y) > 1.2; }
     const g = H.gran(); if (g?.cil_) { const q = g.cil_; posun(g, q[0], q[1], q[2], q[3], dt); g.v = q[4]; if (q[5] > g.kous + .4) g.kous = q[5]; H.pozaPsa(g, dt); g.G.visible = Math.hypot(g.x - h.x, g.z - h.z) > .5; } }
 
   // ---- pád, vstávání, body
@@ -100,7 +100,7 @@
 
   // ---- krok: volá ho hra při každém snímku
   SIT.krok = dt => { if (!hraje) return; const ted = performance.now();
-    for (const p of SIT.hraci.values()) { const q = p.cil_; p.ticho = ted - p.kdy > 4000; if (p.ticho) p.lezi = 1;  posun(p, q[0], q[1], q[2], q[3], dt); p.v = q[8]; p.dup += ((p.lezi ? 1 : q[5]) - p.dup) * Math.min(1, dt * 8); p.mir += ((p.lezi ? 0 : 1) - p.mir) * Math.min(1, dt * 8); H.poza(p, dt, q[4]); if (p.lezi) p.hlava.rotation.x = -.5; p.G.visible = Math.hypot(p.x - h.x, p.z - h.z) > .5 || Math.abs(h.y - p.y) > 1.2; }
+    for (const p of SIT.hraci.values()) { const q = p.cil_; p.ticho = ted - p.kdy > 4000; if (p.ticho) p.lezi = 1;  posun(p, q[0], q[1], q[2], q[3], dt); p.v = q[8]; p.dup += ((p.lezi ? 1 : q[5]) - p.dup) * Math.min(1, dt * 8); p.mir += ((p.lezi ? 0 : 1) - p.mir) * Math.min(1, dt * 8); H.poza(p, dt, q[4]); p.G.visible = Math.hypot(p.x - h.x, p.z - h.z) > .5 || Math.abs(h.y - p.y) > 1.2; }
     if (SIT.klient) loutky(dt);
     if (zeme > 0) { let u = 1; if (N.rez !== 'proti') for (const p of [...SIT.hraci.values(), ...H.parta]) if (!p.lezi && Math.hypot(p.x - h.x, p.z - h.z) < 1.8 && Math.abs(p.y - h.y) < 1.5) u = 3; if ((zeme -= dt * u) <= 0) { zeme = 0; H.pusSmrt(); if (N.rez === 'proti') { const [x, z, a] = SIT.misto(); Object.assign(h, { x, z, y: H.F.podlaha(x, z, 6).y, yaw: a, vx: 0, vz: 0, vy: 0 }); } H.hud(); } }
     if ((tikP -= dt) < 0) { tikP = .066; posli('p', [z2(h.x), z2(h.y), z2(h.z), z2(h.yaw), z2(h.pit), h.dup ? 1 : 0, H.zi(), Math.ceil(h.zdr), z2(h.lez ? 1 : Math.hypot(h.vx, h.vz))]); panel(); }

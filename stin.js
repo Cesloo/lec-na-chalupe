@@ -9,7 +9,7 @@ window.STIN = (jas = 0) => new THREE.ShaderMaterial({ side: THREE.DoubleSide, un
       vec3 n = normalize(vN), o = normalize(cameraPosition - vP), L = vec3(-.45, .545, .71), c = vC; if (dot(n, o) < 0.) n = -n;
       float d = length(cameraPosition - vP), bl = smoothstep(9., 2.5, d), sp = .04, tv = 12., odr = 0., obal = .15;
       if (vM < .5) { float a = sum(vO * 13.), b = sum(vO * vec3(420., 420., 420.)); n = normalize(n + (vec3(a, sum(vO * 13. + 7.), sum(vO * 13. + 19.)) - .5) * .38); c *= .84 + .3 * a + bl * .22 * (b - .5); sp = .02; }
-      else if (vM < 1.5) { float r = sum(vO * vec3(160., 160., 9.)), w = sum(vO * 38.); c *= .82 + .3 * r; c = mix(c, vec3(.5, .5, .5), smoothstep(.74, .95, w) * .22); sp = .75 + .35 * r; tv = 46.; odr = .5; }
+      else if (vM < 1.5) { float r = sum(vO * vec3(160., 160., 9.)), w = sum(vO * 38.); c *= (.82 + .3 * r) * .5; c = mix(c, c * 1.7 + .05, smoothstep(.72, .95, w) * .5); sp = .75 + .35 * r; tv = 58.; odr = j > 0. ? .26 : .42; sp *= .8; c = mix(c, c * .6, smoothstep(.3, .75, sum(vO * vec3(21., 21., 7.))) * .45); }
       else if (vM < 2.5) { float w = sum(vO * vec3(26., 26., 5.)), r = sin(vO.y * 300. + vO.x * 130. + w * 17.) * .5 + .5; c *= .66 + .36 * r * w + .34 * w; c = mix(c, c * .45, smoothstep(.8, .96, sum(vO * vec3(260., 260., 16.))) * .6); sp = .32; tv = 34.; odr = .09; }
       else if (vM < 3.5) { c *= .88 + .24 * sum(vO * 700.) * bl; sp = .2; tv = 20.; odr = .06; }
       else if (vM < 4.5) { float a = sum(vO * 46.); c *= .93 + .14 * a; c.r *= 1.03; sp = .1; tv = 16.; obal = .32; }
@@ -17,7 +17,7 @@ window.STIN = (jas = 0) => new THREE.ShaderMaterial({ side: THREE.DoubleSide, un
       else if (vM > 5.5) { // srst ohaře: hnědé plotny s měkkým okrajem, bílá prokvetlá drobnými skvrnami
         float s = sum(vO * vec3(95., 95., 95.)), q = sum(vO * vec3(260., 260., 45.)), f = sum(vO * 7.5 + 3.) * .62 + sum(vO * 19.) * .28 + q * .1, m = sqrt(max(0., vC.r)), pl = smoothstep(f - .045, f + .045, m * 1.12), te = smoothstep(.6, .74, sum(vO * 74.)) * (.45 + .4 * m);
         vec3 hn = vec3(.095, .036, .014) * (.75 + .6 * s), bi = vec3(.72, .66, .56) * (.82 + .24 * q); c = mix(mix(bi, hn * 1.7, te), hn, pl); n = normalize(n + (vec3(s, sum(vO * 95. + 5.), q) - .5) * .42); sp = .1 + .1 * pl; tv = 14.; }
-      else { float s = sum(vO * vec3(95., 95., 95.)), q = sum(vO * vec3(300., 300., 60.)); n = normalize(n + (vec3(s, sum(vO * 95. + 5.), q) - .5) * .5); c *= .7 + .36 * s + .24 * q; sp = .07; tv = 9.; }
+      else { float s = sum(vO * vec3(95., 95., 95.)), q = sum(vO * vec3(300., 300., 60.)); n = normalize(n + (vec3(s, sum(vO * 95. + 5.), q) - .5) * .5); c *= .7 + .36 * s + .24 * q; sp = .05; tv = 9.; if (j > 0.) { float k = sum(vO * vec3(34., 34., 24.)), m = sum(vO * vec3(30., 30., 22.) + 11.); c = mix(c, c * vec3(1.55, 1.4, 1.15), smoothstep(.52, .56, k)); c = mix(c, c * .45, smoothstep(.57, .61, m)); c *= .85 + .3 * step(.5, fract(dot(vO, vec3(260., 260., 90.)))); c *= .8 + .35 * sum(vO * vec3(18., 40., 12.)); } }
       float s = max(0., dot(n, L) * (1. - obal) + obal), kraj = pow(1. - max(0., dot(n, o)), 3.), z = pow(max(0., dot(n, normalize(L + o))), tv);
       vec3 r = reflect(-o, n), okoli = mix(vec3(.2, .17, .12), vec3(.75, .88, 1.05), smoothstep(-.35, .45, r.y + .12 * sum(vP * 2.)));
       // j = 0: postava ve světě, jas podle toho, kde stojí; jinak zbraň v ruce s pevným jasem
