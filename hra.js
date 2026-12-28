@@ -10,7 +10,7 @@
   const kam = new T.PerspectiveCamera(74, 1, .05, 420); kam.rotation.order = 'YXZ';
   const N = { citl: 1, citlZ: 1, pomoc: 1, pruh: .7, tl: {}, obt: 1, zvuk: 1, mys: 5, psi: 3, par: 1, gran: 1, rez: 'spolu', cas: 'meni', poc: 'meni', zb1: 'ak', zb2: 'colt', kval: 'auto', akP: '0', akG: '0', fps: 0 }; try { Object.assign(N, JSON.parse(localStorage.getItem('reka-hra') || '{}')); } catch {} const uloz = () => { try { localStorage.setItem('reka-hra', JSON.stringify(N)); } catch {} };
   let ur = 0; const urov = () => ({ vysoka: 0, stredni: 2, nizka: 3 })[N.kval] ?? mez(N.kvB ?? (slabaKarta ? 2 : 1), 0, UROVNE.length - 1);
-  const nastavObraz = u => { ur = u; const [p, vz, uprava, mpx] = UROVNE[u]; OBRAZ.vzorku = vz; OBRAZ.zap = !!uprava && !!OBRAZ.jde; SVETLO.u.uDet.value = u < 3 ? 1 : 0; PRIRODA.dosah([1, 1, .85, .65, .5][u]); STROMY.uroven((dotyk ? [30, 25, 20, 16, 12] : [52, 44, 34, 26, 18])[u]); rend.setPixelRatio(Math.min(p, devicePixelRatio, Math.sqrt(mpx * 1e6 / (innerWidth * innerHeight)))); velikost(); };
+  const nastavObraz = u => { ur = u; const [p, vz, uprava, mpx] = UROVNE[u]; OBRAZ.vzorku = vz; OBRAZ.zap = !!uprava && !!OBRAZ.jde; SVETLO.u.uDet.value = u < 3 ? 1 : 0; PRIRODA.dosah([1, 1, .85, .65, .5][u]); STROMY.uroven((dotyk ? [30, 25, 20, 16, 12] : [75, 60, 42, 28, 18])[u]); rend.setPixelRatio(Math.min(p, devicePixelRatio, Math.sqrt(mpx * 1e6 / (innerWidth * innerHeight)))); velikost(); };
   // ---- barvy bez světelné mapy: myslivci, zbraň v ruce
   const mVen = STIN(), mRuka = STIN(1.05), mDum = mVen, V3 = THREE.Vector3, SV = SVETLO;
   // ---- hráč
