@@ -3,6 +3,7 @@
 - `three.min.js`: three.js r147, licence MIT, https://github.com/mrdoob/three.js
 - `trystero.min.js`: Trystero 0.27.0, licence MIT, https://github.com/dmotz/trystero
 - `z_*.mp3` zbraně: ostřih z The Free Firearm Sound Library, CC0, https://opengameart.org/content/the-free-firearm-sound-library
+- `z_*.mp3` verze 11: výstřely revolveru, dvouhlavňovky, .50 BMG, vzduchovky a s tlumičem složené z téže knihovny (CC0); mechanika, tětiva, pila, voda, oheň, déšť, potok, hrom a ptáci jsou vytvořené výpočtem
 - `z_k_*.mp3` kroky: Kenney Impact Sounds, CC0, https://kenney.nl/assets/impact-sounds
 - `pos_*.json`, `pos_*.webp`, `pohyb.json`: postavy, psi a zachycený pohyb z Microsoft Rocketbox Avatar Library, licence MIT, https://github.com/microsoft/Microsoft-Rocketbox (oblečení, srst a barvy upravené). Text licence:
 
