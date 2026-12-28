@@ -3,7 +3,7 @@
   'use strict';
   const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z), Q = () => new T.Quaternion(), mez = (v, a, b) => v < a ? a : v > b ? b : v, sm = (a, b, x) => { const t = mez((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const P = g.POSTAVY = { zem: null, stiny: true }, MOD = {}, OX = V(1, 0, 0), OY = V(0, 1, 0), OZ = V(0, 0, 1), SLUN = V(-.45, .545, .71).normalize();
-  const LIDE = ['lovec0', 'lovec1', 'lovec2', 'sef', 'takt'], PSI = ['gran', 'barvar', 'vlcak', 'bigl']; let KLIP, lehke = false;
+  const LIDE = ['lovec0', 'lovec1', 'lovec2', 'sef', 'bezec'], PSI = ['gran', 'barvar', 'vlcak', 'bigl']; let KLIP, lehke = false;
   const bajty = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer; };
 
   // ---- materiál: textura, reliéf látky, pokožka s prosvítáním, vlasy a srst
@@ -68,12 +68,12 @@
   const kotva = (s, k, x, y, z) => { const o = new T.Group(), h = s.m.hl[s.m.ix[k]]; o.position.set(x - h.x, y - h.y, z - h.z); s.K[s.m.ix[k]].add(o); return o; };
   const PAZE = {}; { const e = new T.BufferGeometry(); e.setAttribute('position', new T.BufferAttribute(new Float32Array(9), 3)); e.setAttribute('color', new T.BufferAttribute(new Float32Array(9), 3)); e.setAttribute('normal', new T.BufferAttribute(new Float32Array(9), 3)); e.setAttribute('povrch', new T.BufferAttribute(new Float32Array(3), 1)); PAZE.nic = e; }
   const mesh = (g_, r) => { const m = new T.Mesh(g_, null); r.add(m); return m; };
-  // i = vzhled lovce, sef = nadlesní, i < 0 = zásahovec (parťák nebo druhý hráč)
-  g.MYSLIVEC = (i, sef, zbr = 'slavia') => { const jm = i < 0 ? 'takt' : sef ? 'sef' : LIDE[i % 3], G = new T.Group(), s = kostra(jm, G), trup = kotva(s, 'Spine1', 0, .88, 0), hlava = kotva(s, 'Head', 0, 1.5, -.012), klob = new T.Group(); hlava.add(klob);
-    const kl = i < 0 ? null : KLOBOUK(i, sef); klob.position.set(0, kl ? .2 : .2, kl ? .014 : 0); klob.rotation.x = kl ? .06 : 0; if (kl) klob.scale.set(.83, .92, .87); klob.m = mesh(kl ? kl.g : PAZE.nic, klob); if (kl) s.telo.material = s.m.matK; const cel = new T.Group(); cel.position.set(0, kl ? .032 : .07, kl ? -.132 : -.16); klob.add(cel); cel.m = mesh(CELOVKA(), cel);
+  // i = vzhled lovce, sef = nadlesní, i < 0 = trailový běžec (parťák nebo druhý hráč)
+  g.MYSLIVEC = (i, sef, zbr = 'slavia') => { const jm = i < 0 ? 'bezec' : sef ? 'sef' : LIDE[i % 3], G = new T.Group(), s = kostra(jm, G), trup = kotva(s, 'Spine1', 0, .88, 0), hlava = kotva(s, 'Head', 0, 1.5, -.012), klob = new T.Group(); hlava.add(klob);
+    const kl = i < 0 ? { g: KSILTOVKA() } : KLOBOUK(i, sef), vys = mesh(i < 0 ? BATUZEK() : VYSTROJ(i, sef), trup); klob.position.set(0, kl ? .2 : .2, kl ? .014 : 0); klob.rotation.x = kl ? .06 : 0; if (kl) klob.scale.set(.83, .92, .87); klob.m = mesh(kl ? kl.g : PAZE.nic, klob); if (kl) s.telo.material = s.m.matK; const cel = new T.Group(); cel.position.set(0, kl ? .032 : .07, kl ? -.132 : -.16); klob.add(cel); cel.m = mesh(CELOVKA(), cel);
     const kon = k => { const o = new T.Group(), a = s.m.hl[s.m.ix[k]], b = s.m.hl[s.m.ix[k] + 1]; o.quaternion.setFromUnitVectors(V(0, -1, 0), b.clone().sub(a).normalize()); s.K[s.m.ix[k]].add(o); return o; }, NL = kon('L Thigh'), NP = kon('R Thigh'), RL = kon('L UpperArm'), RP = kon('R UpperArm'), pus = new T.Group(); G.add(pus); pus.m = mesh(g.ZBRANE.find(z => z.id === zbr).svet, pus);
     let ps = null; if (s.st) { ps = new T.Mesh(pus.m.geometry, s.st.material); ps.renderOrder = 1; pus.add(ps); }
-    return { G, sk: s, trup, hlava, klob, cel, NL, NP, RL, RP, pus, pusS: ps, zbr, casti: [klob.m, cel.m, pus.m] }; };
+    return { G, sk: s, trup, hlava, klob, cel, NL, NP, RL, RP, pus, pusS: ps, zbr, casti: [klob.m, cel.m, pus.m, vys] }; };
   const PES_V = [[1.36, 1], [1.24, .9], [.92, .95], [1.14, .85]];
   g.PES = i => { const G = new T.Group(), s = kostra(PSI[i], G); s.telo.scale.setScalar(1); G.scale.setScalar(PES_V[i][0]); return { G, sk: s, trup: kotva(s, 'Spine1', 0, .33, 0), hlava: kotva(s, 'Head', 0, .46, -.22), vel: PES_V[i][1], mer: PES_V[i][0], casti: [] }; };
 
@@ -134,6 +134,8 @@
   const CL = [['L UpperArm', 'L Forearm', 'L Hand', 0, 0, 1], ['R UpperArm', 'R Forearm', 'R Hand', 0, 0, 1], ['L Thigh', 'L Calf', 'L Foot', 0, 0, -1], ['R Thigh', 'R Calf', 'R Foot', 0, 0, -1]];
   P.hadr = b => { const s = b.sk, { m, pM } = s; b.G.updateMatrixWorld(true); const W = p => p.clone().applyMatrix4(b.G.matrixWorld); b.had = { t: 0, c: CL.map(([a, c, d]) => [m.ix[a], m.ix[c], m.ix[d]]).map(([a, c, d]) => ({ a, c, d, p: [W(pM[c]), W(pM[d])], o: null })), q0: s.qM.map(q => q.clone()), p0: pM[0].clone(), h: b.G.position.y - b.y }; };
   const sv = V(), qi = Q(), dolu = V(), a1 = V(), b1 = V();
+  // zásah do ležícího: končetiny u místa zásahu poskočí
+  P.sturchni = (b, bod, dx, dz) => { const H = b.had; if (!H) return; H.klid = false; H.t = Math.min(H.t, 1); if (!H.c) return; for (const c of H.c) { c.o ||= c.p.map(p => p.clone()); c.p.forEach((p, j) => { const l = p.distanceTo(bod); if (l < .9) { c.o[j].copy(p); c.o[j].x -= dx * .05 * (1 - l); c.o[j].z -= dz * .05 * (1 - l); c.o[j].y -= .035 * (1 - l); } }); } };
   P.padej = (b, dt, t) => { const s = b.sk, { m, qM, pM, qL } = s, ix = m.ix, H = b.had, vel = b.G.scale.x; if (!H) return; if (H.klid) { if (t.spi || t.v.lengthSq() < .3) return; H.klid = false; H.t = 1; for (const c of H.c) c.o = null; } H.t += dt; const kk = Math.min(1, dt * 5), krk = ix.Neck, S0 = ix.Spine;
     // trup se z posledního postoje uvolní do mírného ohybu
     qi.copy(t.q).invert(); dolu.set(0, -1, 0).applyQuaternion(qi); H.u = Math.min(1, (H.u || 0) + dt * 3); pM[0].lerpVectors(H.p0, m.hl[0], H.u); qM[0].copy(H.q0[0]).slerp(q2.identity(), H.u); qa.setFromEuler(E.set(-dolu.z * .13, 0, dolu.x * .1)); for (let i = 1; i < m.k.length; i++) { const r = m.r[i]; pM[i].copy(m.rel[i]).applyQuaternion(qM[r]).add(pM[r]); q1.copy(H.q0[r]).conjugate().multiply(H.q0[i]); if (i < 6) { q1.slerp(q2.identity(), H.u); if (i < 4) q1.multiply(qa); else q1.multiply(q2.setFromEuler(E.set(mez(-dolu.z * .5, -.45, .4), mez(dolu.x * .6, -.7, .7), mez(dolu.x * .4, -.4, .4))).slerp(q3.identity(), 1 - H.u)); } qM[i].copy(qM[r]).multiply(q1); }

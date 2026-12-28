@@ -2,9 +2,9 @@
 (function (g) {
   'use strict';
   const T = THREE, dotyk = matchMedia('(pointer:coarse)').matches, NL = dotyk ? 4 : 6, NK = dotyk ? 3 : 6, V4 = n => Array.from({ length: n }, () => new T.Vector4()), v = x => ({ value: x });
-  const u = { uVen: v(new T.Vector3(1, 1, 1)), uVni: v(new T.Vector3(1, 1, 1)), uNoc: v(0), uMrak: v(0), uMokro: v(0), uBlesk: v(0), uSnih: v(0), uMlB: v(new T.Vector3(.7, .76, .8)), uMl: v(0), uCas: v(0), uLp: v(V4(NL)), uLb: v(V4(NL)), uKp: v(V4(NK)), uKd: v(V4(NK)), uKb: v(V4(NK)) };
+  const u = { uVen: v(new T.Vector3(1, 1, 1)), uVni: v(new T.Vector3(1, 1, 1)), uNoc: v(0), uMrak: v(0), uMokro: v(0), uBlesk: v(0), uSnih: v(0), uDet: v(1), uMlB: v(new T.Vector3(.7, .76, .8)), uMl: v(0), uCas: v(0), uLp: v(V4(NL)), uLb: v(V4(NL)), uKp: v(V4(NK)), uKd: v(V4(NK)), uKb: v(V4(NK)) };
   // uLp místo a dosah, uLb barva a 1 = uvnitř; uKp místo a dosah, uKd směr a kosinus úhlu, uKb barva a 1 = uvnitř
-  const GLSL = `uniform vec3 uVen, uVni, uMlB; uniform float uNoc, uMrak, uMokro, uBlesk, uSnih, uMl, uCas; uniform vec4 uLp[${NL}], uLb[${NL}], uKp[${NK}], uKd[${NK}], uKb[${NK}];
+  const GLSL = `uniform vec3 uVen, uVni, uMlB; uniform float uNoc, uMrak, uMokro, uBlesk, uSnih, uDet, uMl, uCas; uniform vec4 uLp[${NL}], uLb[${NL}], uKp[${NK}], uKd[${NK}], uKb[${NK}];
     float hJ(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); } float n3J(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(hJ(i), hJ(i + vec3(1, 0, 0)), f.x), mix(hJ(i + vec3(0, 1, 0)), hJ(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(hJ(i + vec3(0, 0, 1)), hJ(i + vec3(1, 0, 1)), f.x), mix(hJ(i + vec3(0, 1, 1)), hJ(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
     float vKvadru(vec3 q, vec3 a, vec3 b) { vec3 s = step(a, q) * step(q, b); return s.x * s.y * s.z; }
     float uvnitrJ(vec3 q) { float s = -q.x, t = -q.z, s2 = (s - 7.904) * .92254 - t * .38591, t2 = (s - 7.904) * .38591 + t * .92254;
