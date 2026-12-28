@@ -17,7 +17,7 @@
     for (const [P, I, od, pocet, vec, tel, dx, dy, dz] of sber) for (let t = od; t < od + pocet; t++, n++) {
       V[n] = vec; TF[n] = tel ? 1 : 0; let l = 1e9, h = -1e9;
       for (let k = 0; k < 3; k++) { const i = I[t * 3 + k] * 3, x = P[i] + dx, y = P[i + 1] + dy, z = P[i + 2] + dz; T[n * 9 + k * 3] = x; T[n * 9 + k * 3 + 1] = y; T[n * 9 + k * 3 + 2] = z; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); l = Math.min(l, y); h = Math.max(h, y); } yL[n] = l; yH[n] = h; }
-    sber = []; nx = Math.ceil((x1 - x0) / B) + 1; nz = Math.ceil((z1 - z0) / B) + 1; zn = new Uint32Array(C); navic = new Array(nx * nz); zac = new Uint32Array(nx * nz + 1);
+    nx = Math.ceil((x1 - x0) / B) + 1; nz = Math.ceil((z1 - z0) / B) + 1; zn = new Uint32Array(C); navic = new Array(nx * nz); zac = new Uint32Array(nx * nz + 1);
     const bunky = fn => { for (let t = 0; t < N; t++) { const o = t * 9, ax = T[o] - x0, az = T[o + 2] - z0, bx = T[o + 3] - x0, bz = T[o + 5] - z0, cx = T[o + 6] - x0, cz = T[o + 8] - z0, i0 = Math.min(ax, bx, cx) / B | 0, i1 = Math.max(ax, bx, cx) / B | 0, j0 = Math.min(az, bz, cz) / B | 0, j1 = Math.max(az, bz, cz) / B | 0, male = i1 - i0 < 2 && j1 - j0 < 2;
       const e = [[ax, az, bx, bz, cx, cz], [bx, bz, cx, cz, ax, az], [cx, cz, ax, az, bx, bz]].map(([a, b, c, d, u, v]) => { let p = b - d, q = c - a, r = -(p * a + q * b); if (p * u + q * v + r < 0) { p = -p; q = -q; r = -r; } return [p, q, r + B * (Math.max(p, 0) + Math.max(q, 0)) + 1e-6]; });
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (male || e.every(([p, q, r]) => p * i * B + q * j * B + r >= 0)) fn(j * nx + i, t); } };
