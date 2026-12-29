@@ -70,3 +70,22 @@ Soubory `z_p_*.mp3` jsou upravené (sestříhané, vyrovnaná hlasitost) z nahr�
 Obrázky `t_*.webp` (palubky, smrk, krov, modřín, buk, staré dřevo, podlaha, zaklopení, beton, látka, len, koberec, dlažba) a `p_0.webp` až `p_11.webp` jsou zmenšené a barevně upravené z fotografií povrchů Poly Haven (polyhaven.com), licence CC0 (volné dílo): hinoki_planks, coated_pine, coated_pine_02, oak_wood_planks, oak_veneer_01, rough_wood, wood_floor, concrete_wall_008, caban, curly_teddy_natural, painted_plaster_wall, plastered_wall, grey_plaster_02, garage_floor, green_metal_rust, rusty_metal_04, oriented_strand_board, plywood, rough_plaster_03, blue_metal_plate, white_plaster_02. Staženo ze zrcadla github.com/zuujis-cc0 (repozitáře polyhaven-textures-*).
 
 Tvar auta v garáži je vlastní, nakreslený v `auto.js`. Škoda a Karoq jsou ochranné známky společnosti Škoda Auto, hra s ní nemá nic společného.
+
+## Hvězdy (od verze 17)
+
+Soubor `hvezdy.json` (polohy, jasnosti a barvy hvězd do 5,7 magnitudy) je vybraný a přepočítaný z balíčku d3-celestial 0.7.35 (github.com/ofrohn/d3-celestial), licence BSD 3-Clause:
+
+```
+Copyright (c) 2015, Olaf Frohn
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
