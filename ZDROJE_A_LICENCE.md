@@ -64,3 +64,9 @@ SOFTWARE.
 ## Zvuky psů (od verze 14)
 
 Soubory `z_p_*.mp3` jsou upravené (sestříhané, vyrovnaná hlasitost) z nahrávek s licencí CC0 (volné dílo), autoři na Freesound: iccleste, v23, JoMungus, Wdomino, JovianSounds, kwahmah_02, haulaway, colinpoh, qubodup, Glitchedtones, mikewest, randbsoundbites, esperri, renprowler, kyles, AGFX, ritaclare, binxa, abhisheky948, mpfeiffer, giddster. Převzato z veřejných repozitářů Anth1337/HW13, cyberced21/project-serotonin a DanielKinsman/whos-a-good-boy.
+
+## Povrchy (od verze 16)
+
+Obrázky `t_*.webp` (palubky, smrk, krov, modřín, buk, staré dřevo, podlaha, zaklopení, beton, látka, len, koberec, dlažba) a `p_0.webp` až `p_11.webp` jsou zmenšené a barevně upravené z fotografií povrchů Poly Haven (polyhaven.com), licence CC0 (volné dílo): hinoki_planks, coated_pine, coated_pine_02, oak_wood_planks, oak_veneer_01, rough_wood, wood_floor, concrete_wall_008, caban, curly_teddy_natural, painted_plaster_wall, plastered_wall, grey_plaster_02, garage_floor, green_metal_rust, rusty_metal_04, oriented_strand_board, plywood, rough_plaster_03, blue_metal_plate, white_plaster_02. Staženo ze zrcadla github.com/zuujis-cc0 (repozitáře polyhaven-textures-*).
+
+Tvar auta v garáži je vlastní, nakreslený v `auto.js`. Škoda a Karoq jsou ochranné známky společnosti Škoda Auto, hra s ní nemá nic společného.
