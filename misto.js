@@ -4,7 +4,7 @@
   'use strict';
   const T = g.THREE, $ = i => document.getElementById(i), H = g.HRA, { usadPaprsky, PLAN } = g.USAD, BODY = PLAN.body, KBOD = Object.fromEntries(BODY.map((b, i) => [b.k, i])), naScenu = b => [b[0], b[2], -b[1]];
   const M = H.ar = { jede: false }, koren = new T.Matrix4(), inv = new T.Matrix4(), M1 = new T.Matrix4(), M2 = new T.Matrix4(), v1 = new T.Vector3(), v2 = new T.Vector3(), oko = new T.Vector3(), smer = new T.Vector3(), okoH = new T.Vector3(), smerH = new T.Vector3(), Pm = new T.Matrix4();
-  let ses = null, prostor, usazeno = false, krok = '', venku = false, rychle = null, ktery = 0, paprsky = [], vysl = null, kotvy = [], kotvyNove = false, sber = null, ztrata = 0, minule = 0, drzim = [], hlaskaC = 0, scena, kamX, uzel, zakryt, obrys, hity = [], hitS = null, zadano = false;
+  let ses = null, prostor, usazeno = false, krok = '', venku = false, rychle = null, ktery = 0, paprsky = [], vysl = null, kotvy = [], kotvyNove = false, sber = null, ztrata = 0, minule = 0, doladit = false, hlaskaC = 0, scena, kamX, uzel, zakryt, obrys, hity = [], hitS = null, zadano = false;
   // co ve skutečnosti stojí: jen tohle zakrývá myslivce a zastaví střelu
   const STOJI = /^(beton|krov|zaklop|sindel|membrana|cihla_svetla|dum|strecha_cervena|kamen)$/;
   // ---- umí to telefon?
@@ -29,18 +29,22 @@
   M.konec = () => { M.jede = false; const s = ses; if (s) s.end().catch(() => skoncilo()); };
   // ---- svět: kreslené věci se schovají, skutečné jen zakrývají, neexistující nic nezastaví
   let schovane = [], puvodni = null;
+  // hrany betonu jako tyčky, tenká čára by na displeji mobilu venku nebyla vidět; tmavý okraj je drží čitelné i na světlém betonu
+  const hran = c => new T.MeshBasicMaterial({ color: c, toneMapped: false, fog: false });
+  function cary(p) { const n = p.count / 2, a = new T.Vector3(), b = new T.Vector3(), m = new T.Matrix4(), q = new T.Quaternion(), X = new T.Vector3(1, 0, 0), k = new T.Vector3(); for (const [barva, w] of [[0xff7a00, .022], [0x1a0d00, .036]]) { const t = hran(barva); if (w > .03) t.side = T.BackSide; const I = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), t, n); for (let i = 0; i < n; i++) { a.fromBufferAttribute(p, i * 2); b.fromBufferAttribute(p, i * 2 + 1); const d = b.clone().sub(a), l = d.length(); q.setFromUnitVectors(X, d.normalize()); m.compose(a.add(b).multiplyScalar(.5), q, k.set(l + w, w, w)); I.setMatrixAt(i, m); } I.frustumCulled = false; obrys.add(I); } }
   function pripravScenu() {
     const S = H.S, F = H.F; scena = H.sc;
     if (!uzel) { uzel = new T.Group(); uzel.matrixAutoUpdate = false; kamX = new T.PerspectiveCamera(60, 1, .05, 120); kamX.matrixAutoUpdate = false; uzel.add(kamX);
-      zakryt = new T.Group(); const zM = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 }); obrys = new T.Group(); const oM = new T.LineBasicMaterial({ color: 0xff9a3c, toneMapped: false, fog: false });
-      for (let i = 0; i < S.stale0; i++) { const q = S.stale[i]; if (!q.teren && !STOJI.test(q.lat)) continue; const G = new T.BufferGeometry(); G.setAttribute('position', q.m.geometry.attributes.position); G.setIndex(new T.BufferAttribute(q.m.userData.I0.slice(q.od * 3, (q.od + q.n) * 3), 1)); const m = new T.Mesh(G, zM); m.renderOrder = -10; m.frustumCulled = false; m.matrixAutoUpdate = false; zakryt.add(m); if (q.lat === 'beton') { const l = new T.LineSegments(new T.EdgesGeometry(G, 30), oM); l.frustumCulled = false; obrys.add(l); } }
+      zakryt = new T.Group(); const zM = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 }); obrys = new T.Group(); 
+      for (let i = 0; i < S.stale0; i++) { const q = S.stale[i]; if (!q.teren && !STOJI.test(q.lat)) continue; const G = new T.BufferGeometry(); G.setAttribute('position', q.m.geometry.attributes.position); G.setIndex(new T.BufferAttribute(q.m.userData.I0.slice(q.od * 3, (q.od + q.n) * 3), 1)); const m = new T.Mesh(G, zM); m.renderOrder = -10; m.frustumCulled = false; m.matrixAutoUpdate = false; zakryt.add(m); m.userData.beton = q.lat === 'beton'; if (q.lat === 'beton') { const hr = new T.EdgesGeometry(G, 25), B = new T.Box3().setFromBufferAttribute(hr.attributes.position); if (B.max.x < .1 && B.max.y > 2) cary(hr.attributes.position); } }
+      BODY.forEach(b => { const k = new T.Mesh(new T.SphereGeometry(.045, 10, 8), hran(0x5dff4a)); k.position.set(...naScenu(b.b)); obrys.add(k); });
       zakryt.bile = obrys.bile = 1; }
     scena.add(zakryt, obrys); for (const o of scena.children) if (!o.bile) o.traverse(q => { schovane.push([q, q.layers.mask]); q.layers.mask = 0; });
     puvodni = { vyrez: S.vyrez, kac: S.kac, kde: S.kde, dv: S.nejblizsiDvere, vyb: g.VYB.krok, stoji: F.stromy.map(s => s.stoji) }; S.vyrez = () => 0; S.kac = () => { }; S.kde = () => ['Venku', .72, 0]; S.nejblizsiDvere = () => null; g.VYB.krok = () => { }; g.VYB.ticho();
   }
   function vratSvet() { if (!puvodni) return; const S = H.S, F = H.F; for (const [q, m] of schovane) q.layers.mask = m; schovane = []; scena.remove(zakryt, obrys); S.vyrez = puvodni.vyrez; S.kac = puvodni.kac; S.kde = puvodni.kde; S.nejblizsiDvere = puvodni.dv; g.VYB.krok = puvodni.vyb; F.stromy.forEach((s, i) => { s.stoji = puvodni.stoji[i]; }); puvodni = null; }
   // po S.obnov: pryč s vybavením, stromy a stěnami, které na místě nejsou; podlahy zůstanou, aby po čem chodit
-  M.svet = () => { const S = H.S, F = H.F; for (const v of S.veci) F.mrtva[v.i] = 1; for (const s of F.stromy) s.stoji = false; for (let i = 0; i < S.stale0; i++) { const q = S.stale[i]; if (q.teren || STOJI.test(q.lat)) continue; const f = q.m.userData.f0 + q.od; for (let t = f; t < f + q.n; t++) if (Math.abs(F.normala(t)[1]) < .5) F.zabij(t); } };
+  M.svet = () => { const S = H.S, F = H.F; for (const v of S.veci) { F.mrtva[v.i] = 1; v.z = 0; } for (const s of F.stromy) s.stoji = false; for (let i = 0; i < S.stale0; i++) { const q = S.stale[i]; if (q.teren || STOJI.test(q.lat)) continue; const f = q.m.userData.f0 + q.od; for (let t = f; t < f + q.n; t++) if (Math.abs(F.normala(t)[1]) < .5) F.zabij(t); } };
   // ---- usazení
   const matice = z => new T.Matrix4().makeRotationY(z.a).setPosition(...z.t);
   function usadKotvy(L) { const n = L.length, s = L.reduce((a, q) => [a[0] + q.m.x / n, a[1] + q.m.z / n, a[2] + q.w.x / n, a[3] + q.w.z / n, a[4] + (q.w.y - q.m.y) / n], [0, 0, 0, 0, 0]); let S = 0, C = 0; for (const q of L) { const x = q.m.x - s[0], z = q.m.z - s[1], X = q.w.x - s[2], Z = q.w.z - s[3]; S += z * X - x * Z; C += x * X + z * Z; } const a = Math.atan2(S, C), c = Math.cos(a), d = Math.sin(a); return new T.Matrix4().makeRotationY(a).setPosition(s[2] - c * s[0] - d * s[1], s[4], s[3] + d * s[0] - c * s[1]); }
@@ -51,7 +55,7 @@
   const minBodu = () => rychle ? 2 : 3, hotove = () => new Set(paprsky.map(q => KBOD[q.k])), zaklad = b => rychle?.find(q => q.k === b.k)?.m || naScenu(b.b);
   const poradi = () => { if (venku) return PLAN.prvniV.map(k => KBOD[k]); if (!rychle) return PLAN.prvni.map(k => KBOD[k]); const L = ['2h', '3d', '4h', '1d', '2d', '3h', '1h', '4d', 'Rlh'].filter(k => rychle.some(q => q.k === k)), i = L.findIndex(k => k.at(-1) !== L[0]?.at(-1)); if (i > 1) L.splice(1, 0, ...L.splice(i, 1)); return [...new Set([...L, ...rychle.map(q => q.k)])].map(k => KBOD[k]); };
   function dalsi() { const hot = hotove(); ktery = poradi().find(i => !hot.has(i)) ?? BODY.findIndex((b, i) => !!b.venku === venku && !hot.has(i)); if (ktery < 0) ktery = poradi()[0]; }
-  function znovu() { zrusKotvy(); paprsky = []; vysl = null; usazeno = false; sber = null; hity = []; krok = 'body'; dalsi(); H.ukaz('misto'); panel(); }
+  function znovu() { zrusKotvy(); paprsky = []; vysl = null; usazeno = doladit = false; sber = null; hity = []; krok = 'body'; dalsi(); H.ukaz('misto'); panel(); }
   function spocti() {
     vysl = null; usazeno = false; zrusKotvy(); if (paprsky.length < minBodu()) return; const u = hity.slice().sort((a, b) => a - b), P = { oko: paprsky.reduce((a, q) => a + q.o[1], 0) / paprsky.length }; if (!venku && u.length > 40) { const p = u[Math.floor(u.length * .15)]; if (u[Math.floor(u.length * .5)] - p < .05) P.podlaha = p; }
     const z = usadPaprsky(paprsky.map(q => ({ ...q, m: zaklad(BODY[KBOD[q.k]]) })), P); if (z.nejiste || z.presnost > .25 && z.spatny < 0) return; nastav(matice(z), false); vysl = z; kotvyNove = true;
@@ -68,16 +72,22 @@
     const PO = { 1: [.55, .85], 2: [1, -.2], 3: [-.1, 1], 4: [.7, .75], 5: [-.35, 1], 6: [.75, .55], 7: [-.5, -.75], 8: [0, -.95], 9: [.6, -.7], 10: [.6, -.7], R: [.45, -.95] };
     BODY.forEach(b => { if (!!b.venku !== venku || bylo.has(b.n)) return; bylo.add(b.n); const ss = BODY.map((q, j) => q.n === b.n && !!q.venku === venku ? j : -1).filter(j => j >= 0), [x0, y0] = b.b, x = x0 + PO[b.n][0], y = y0 + PO[b.n][1], h = ss.filter(j => hot.has(j)).length; add('line', { x1: x0, y1: -y0, x2: x, y2: -y, stroke: '#ff9a3c', 'stroke-width': .09 }); const c = add('circle', { cx: x, cy: -y, r: .6, fill: ss.includes(ktery) ? '#ffe14a' : h ? '#6fd08c' : '#ff9a3c' }), t = add('text', { x, y: -y + .23, 'font-size': .66, 'font-weight': 700, 'text-anchor': 'middle', fill: '#23201c' }, b.n); for (const e of [c, t]) e.addEventListener('click', () => { ktery = ss[(ss.indexOf(ktery) + 1) % ss.length]; krok = 'body'; panel(); }); }); return s;
   }
+  // ruční doladění: držením tlačítka se hra posouvá po centimetru vůči směru pohledu
+  function hni(m) { nastav(m.clone().multiply(koren), true); for (const k of kotvy) k.m.copy(k.w).applyMatrix4(inv); }
+  function pos(x, y, z) { const p = new T.Vector3(smer.x, 0, smer.z).normalize(), q = new T.Vector3(-p.z, 0, p.x), d = p.multiplyScalar(-z * .01).addScaledVector(q, x * .01); hni(new T.Matrix4().makeTranslation(d.x, y * .01, d.z)); }
+  function otoc(o) { const c = new T.Matrix4().makeTranslation(oko.x, 0, oko.z), i = c.clone().invert(); hni(c.multiply(new T.Matrix4().makeRotationY(o * .2 * Math.PI / 180)).multiply(i)); }
+  function pad() { const e = document.createElement('div'); e.id = 'mD'; for (const [t, f] of [['Doleva', () => pos(-1, 0, 0)], ['Doprava', () => pos(1, 0, 0)], ['Nahoru', () => pos(0, 1, 0)], ['Dolů', () => pos(0, -1, 0)], ['Ode mě', () => pos(0, 0, -1)], ['Ke mně', () => pos(0, 0, 1)], ['Otočit vlevo', () => otoc(1)], ['Otočit vpravo', () => otoc(-1)]]) { const b = document.createElement('button'); b.textContent = t; let h; const stop = () => { clearTimeout(h); clearInterval(h); }; b.addEventListener('pointerdown', () => { f(); stop(); h = setTimeout(() => { h = setInterval(() => { if (!b.isConnected || !usazeno) return stop(); f(); }, 90); }, 400); }); for (const k of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(k, stop); e.append(b); } return e; }
   function panel() {
-    clearTimeout(hlaskaC); if (H.stavTed() !== 'misto') return; const b = BODY[ktery], n = paprsky.length, P = []; $('mK').hidden = krok !== 'body'; $('mP').hidden = krok !== 'body'; obrys.visible = krok === 'over';
-    if (krok === 'over') { P.push(tl('Sedí, hrát', hraj, 'hlavni'), tl('Přidat roh', () => { krok = 'body'; dalsi(); panel(); }), tl('Znovu usadit', znovu), tl('Konec', M.konec)); rekni('Leží oranžové čáry na betonu?', vysl?.spatny >= 0 ? `Roh ${BODY[KBOD[paprsky[vysl.spatny].k]].n} nejspíš nesedí, usaď radši znovu.` : 'Když jsou kousek vedle, přidej ještě jeden roh. Při hře koukej i pod nohy.'); }
+    clearTimeout(hlaskaC); if (H.stavTed() !== 'misto') return; const b = BODY[ktery], n = paprsky.length, P = []; $('mK').hidden = krok !== 'body'; $('mP').hidden = krok !== 'body'; obrys.visible = usazeno; for (const m of zakryt.children) m.visible = m.userData.beton; // při usazování nesmí čáry schovat terén ani zeď domu
+   
+    if (krok === 'over') { P.push(tl('Sedí, hrát', hraj, 'hlavni'), tl('Přidat roh', () => { krok = 'body'; dalsi(); panel(); }), tl('Doladit rukou', () => { doladit = !doladit; panel(); }), tl('Znovu usadit', znovu), tl('Konec', M.konec)); if (doladit) P.splice(0, 9, pad(), tl('Hotovo', () => { doladit = false; panel(); }, 'hlavni')); rekni('Leží oranžové čáry na betonu?', vysl?.spatny >= 0 ? `Roh ${BODY[KBOD[paprsky[vysl.spatny].k]].n} nejspíš nesedí, usaď radši znovu.` : 'Když jsou kousek vedle, dolaď je rukou nebo přidej roh. Koukej i pod nohy.'); }
     else {
       P.push(tl('Označit roh', () => { if (!sber) { sber = { P: [], od: performance.now() }; $('mK').className = 'drz'; } }, 'hlavni')); if (n) P.push(tl('Smazat poslední', () => { paprsky.pop(); spocti(); dalsi(); panel(); })); else { if (rychle) P.push(tl('Bez uloženého usazení', () => { rychle = null; znovu(); })); P.push(tl(venku ? 'Jsem uvnitř' : 'Jsem venku', () => { venku = !venku; dalsi(); panel(); })); }
       if (vysl) P.push(tl('Zpět k čarám', () => { krok = 'over'; panel(); })); P.push(tl('Konec', M.konec)); $('mP').replaceChildren(planek()); rekni(`${b.n}: ${b.j}`, `Namiř křížek na skutečný roh: ${b.p}. ` + (n >= minBodu() ? 'Přidej ještě jeden.' : n ? `Hotovo ${n} z ${minBodu()}. Zůstaň stát a jen se otáčej.` : rychle ? 'Usazení z promítání modelu znám, stačí dva rohy.' : 'Postav se doprostřed a jen se otáčej.'));
     }
     $('mT').replaceChildren(...P);
   }
-  function hraj() { obrys.visible = false; M.hrac(1); H.zacni(); }
+  function hraj() { obrys.visible = false; for (const m of zakryt.children) m.visible = true; M.hrac(1); H.zacni(); }
   // ---- hráč = telefon
   M.hrac = dt => {
     const h = H.h, F = H.F, x = okoH.x, z = okoH.z; if (dt > 0 && dt < .5) { const k = Math.min(1, dt * 6); h.vx += ((x - h.x) / dt - h.vx) * k; h.vz += ((z - h.z) / dt - h.vz) * k; } h.x = x; h.z = z; const f = F.opora(x, z, okoH.y - .35); let y = f ? f.y : okoH.y - 1.6; if (okoH.y - y > 2.3) y = okoH.y - 1.6; h.y = y; h.oko = Math.max(.35, okoH.y - y); h.vyska = h.oko + .14; h.dup = h.oko < 1.15; h.zem = true; h.vy = 0; h.sta = 100; h.udych = false; h.beh = false; h.kx = h.kz = 0; h.yaw = Math.atan2(-smerH.x, -smerH.z); h.pit = Math.asin(Math.max(-1, Math.min(1, smerH.y)));
@@ -86,7 +96,7 @@
   };
   M.kamera = kam => { kam.position.copy(okoH); kam.quaternion.setFromRotationMatrix(M2); kam.projectionMatrix.copy(Pm); kam.projectionMatrixInverse.copy(Pm).invert(); kam.fov = 2 * Math.atan(1 / Pm.elements[5]) * 180 / Math.PI; };
   // ---- kreslení
-  M.kresli = zbran => { const rend = H.rend; rend.setClearColor(0, 0); rend.clear(); rend.render(scena, kamX); if (zbran) { const [sZ, kZ] = zbran, a = Pm.elements[5] / Pm.elements[0]; if (Math.abs(kZ.aspect - a) > .01) { kZ.aspect = a; kZ.fov = a < 1 ? 74 : 52; kZ.updateProjectionMatrix(); } const x = rend.toneMappingExposure; rend.xr.enabled = false; rend.setRenderTarget(rend.getRenderTarget()); rend.toneMappingExposure = 1; rend.clearDepth(); rend.render(sZ, kZ); rend.toneMappingExposure = x; rend.xr.enabled = true; } };
+  M.kresli = () => { const rend = H.rend; rend.setClearColor(0, 0); rend.clear(); rend.render(scena, kamX); };
   function snimek(t, frame) {
     if (!ses || !frame) return; const vp = frame.getViewerPose(prostor), dt = Math.min(.05, Math.max(.001, (t - (minule || t - 16)) / 1000)); minule = t; const zle = !vp || vp.emulatedPosition;
     if (zle) { ztrata ||= t; if (t - ztrata > 600) document.documentElement.classList.add('ztraceno'); } else if (ztrata) { ztrata = 0; document.documentElement.classList.remove('ztraceno'); }
@@ -97,7 +107,7 @@
     if (kotvyNove && usazeno) noveKotvy(frame); if (usazeno) krokKotev(frame);
     M2.copy(usazeno ? inv : M1.identity()).multiply(new T.Matrix4().fromArray(w.transform.matrix)); okoH.setFromMatrixPosition(M2); smerH.copy(smer); if (usazeno) smerH.transformDirection(inv);
     if (usazeno) { uzel.matrix.copy(inv); uzel.matrixWorld.copy(inv); } const st = H.stavTed();
-    if (st === 'misto' || !usazeno) { const rend = H.rend; rend.setClearColor(0, 0); rend.clear(); if (usazeno && krok === 'over') rend.render(scena, kamX); }
+    if (st === 'misto' || !usazeno) { const rend = H.rend; rend.setClearColor(0, 0); rend.clear(); if (usazeno) rend.render(scena, kamX); }
     else if (ztrata && t - ztrata > 600) H.kresli(dt); else H.snimek(dt);
   }
   M.t = { kamX: () => kamX, oko, zakryt: () => zakryt, obrys: () => obrys, schovane: () => schovane, get krok() { return krok; }, get ktery() { return ktery; }, get vysl() { return vysl; }, get paprsky() { return paprsky; }, koren, okoH, smerH, get ses() { return ses; }, zjisti, BODY, naScenu };
