@@ -65,7 +65,7 @@
       case 's': stavHry(d); return;
       case 'bs': { const b = d[13] >= 0 ? H.parta.find(w => w.pi === d[13]) : H.boti.find(w => w.id === d[12]); H.prevezmi({ kdo: b || { partak: d[7] } }); H.strela(d[0], d[1], d[2], d[3], d[4], d[5], d[6], !!d[7], new T.Vector3(d[8], d[9], d[10]), 70, undefined, undefined, H.ZB[H.ID[b?.zbr]]?.utl); H.prevezmi({ kdo: null }); if (d[11]) H.zvukZbrane(d[11], Math.hypot(d[0] - h.x, d[2] - h.z) + 4); if (b) b.zpet = 1; return; }
       case 'kous': Z('kous', Math.hypot(d[2] - h.x, d[3] - h.z)); if (d[0] === ja) H.zranHrace(d[1], d[2], d[3]); return;
-      case 'skol': { const b = H.boti.find(w => w.id === d[0]); if (b && b.zdr > 0) H.skolen(b, d[1], d[2], d[3], !!d[4], String(d[5]), d[6] === SIT.muj()); return; }
+      case 'skol': { const b = H.boti.find(w => w.id === d[0]); if (b && b.zdr > 0) { b.silV = Math.min(9, Math.abs(+d[7]) || 1.5); b.zona = String(d[8] || ''); } if (b && b.zdr > 0) H.skolen(b, d[1], d[2], d[3], !!d[4], String(d[5]), d[6] === SIT.muj()); return; }
       case 'klob': { const b = H.boti.find(w => w.id === d[0]); if (b?.klob?.visible) H.shodKlob(b, d[1], d[2]); return; }
       case 'odm': H.odmena(d[0], d[1], d[2], !!d[3]); return;
       case 'lec': H.prevezmi({ lec: d[0] }); H.hlas('Leč ' + d[0], d[1]); H.hud(); return;
