@@ -1,10 +1,10 @@
 // Druhá část zbrojnice: revolver, dvouhlavňovka, .50 BMG, vzduchovka FX, luk, kuše, motorová pila a hadice
 window.ARZENAL = (TVAR, ZBRANE, pom) => {
   'use strict';
-  const { uhl, RUKA, LEVA, mirka, spoust, zebra, X90, cer, tmk, oc, nik, tm, pla, dr, dr2, mos, rub, ru } = pom;
+  const { uhl, RUKA, LEVA, mirka, spoust, zebra, X90, cer, tmk, oc, nik, tm, pla, dr, dr2, mos, rub, ru, cr, srb, kolik, mriz, cary } = pom;
   const zlaty = 'k#8e7a4c', karb = 'p#1b1d20', oran = 'a#e2611c', kruh = (n, f) => Array.from({ length: n }, (_, i) => f(i / n * Math.PI * 2, i)).flat();
   const tyc = (a, b, r, c, r2 = r) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d); return ['c', (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, r, r2, l, c, -Math.asin(d[1] / l), Math.atan2(d[0], d[2])]; };
-  const cara = (P, r, c, r1 = r) => P.slice(1).flatMap((p, i) => { const f = q => r + (r1 - r) * q / (P.length - 1); return [tyc(P[i], p, f(i), c, f(i + 1)), ['k', ...p, f(i + 1), f(i + 1), f(i + 1), c]]; });
+  const cara = (P0, r, c, r1 = r, P = P0.length > 2 && cr ? cr(P0, 4) : P0) => P.slice(1).flatMap((p, i) => { const f = q => r + (r1 - r) * q / (P.length - 1); return [tyc(P[i], p, f(i), c, f(i + 1)), ['k', ...p, f(i + 1), f(i + 1), f(i + 1), c]]; });
   // zrcadlo pro ruku na druhé straně
   const zrc = D => D.map(d => { const q = d.slice(); q[1] = -q[1]; if (q[0] === 'o') q[5] = q[5].map(r => [r[0], -r[1], r[2], r[3], r[4]]); const k = q[0] === 'o' ? 8 : 8; if (q[k + 1]) q[k + 1] = -q[k + 1]; if (q[k + 2]) q[k + 2] = -q[k + 2]; return q; });
   const dalekohled = (z, y, d, r = .0145, c = tmk) => [['c', 0, y, z, r, r, d, c], ['c', 0, y, z - d / 2 - .035, r * 1.75, r, .07, c], ['c', 0, y, z - d / 2 - .078, r * 1.78, r * 1.78, .02, cer], ['c', 0, y, z - d / 2 - .0885, r * 1.5, r * 1.5, .003, 'k#3f5f86'], ['c', 0, y, z + d / 2 + .02, r, r * 1.4, .04, c], ['c', 0, y, z + d / 2 + .05, r * 1.45, r * 1.45, .022, cer], ['c', 0, y, z + d / 2 + .0615, r * 1.2, r * 1.2, .003, 'k#2b3f55'], ['c', 0, y + r + .008, z, .0095, .0095, .019, cer, X90], ['c', r + .008, y, z, .0095, .0095, .019, cer, 0, X90], ...[-.3, .3].map(k => ['b', 0, y - r - .006, z + d * k, .02, .03, .02, cer]), ...[-.3, .3].map(k => ['c', 0, y, z + d * k, r + .003, r + .003, .018, cer])];

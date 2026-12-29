@@ -60,3 +60,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ```
+
+## Zvuky psů (od verze 14)
+
+Soubory `z_p_*.mp3` jsou upravené (sestříhané, vyrovnaná hlasitost) z nahrávek s licencí CC0 (volné dílo), autoři na Freesound: iccleste, v23, JoMungus, Wdomino, JovianSounds, kwahmah_02, haulaway, colinpoh, qubodup, Glitchedtones, mikewest, randbsoundbites, esperri, renprowler, kyles, AGFX, ritaclare, binxa, abhisheky948, mpfeiffer, giddster. Převzato z veřejných repozitářů Anth1337/HW13, cyberced21/project-serotonin a DanielKinsman/whos-a-good-boy.
