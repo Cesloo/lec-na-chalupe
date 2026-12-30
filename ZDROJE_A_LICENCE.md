@@ -32,9 +32,9 @@ SOFTWARE.
 
 ```
 
-## Kůra a větvičky stromů, listy podrostu (od verze 10)
+## Kůra stromů, listy podrostu (od verze 10)
 
-Obrázky `vetve.webp`, `kura_b.webp`, `kura_s.webp` a část `podrost.webp` jsou upravené z balíku [ez-tree](https://github.com/dgreenheck/ez-tree) 1.1.0, licence MIT:
+Obrázky `kura_b.webp`, `kura_s.webp` a část `podrost.webp` jsou upravené z balíku [ez-tree](https://github.com/dgreenheck/ez-tree) 1.1.0, licence MIT:
 
 ```
 MIT License
@@ -97,3 +97,9 @@ Tvary všech zbraní jsou vlastní, nakreslené v kódu. Názvy zbraní a filmů
 ## Vlastní obrázky
 
 Povrchy země, kamene a šindele (`t_dvur`, `t_prijezd`, `t_gp1` až `t_gp4`, `t_godula_zed`, `t_hlina`, `t_trava`, `t_sterk`, `t_sindel`, `t_spara`, `t_listi2`), úvodní obrázek `titul.jpg`, panoramata `pano_*`, předpočítané světlo `lm_*` a mapa `mapa.webp` jsou vlastní. Vznikly výpočtem nebo vykreslením z modelu hry, nejsou to fotografie a nic se do nich nepřevzalo. Písmo úvodní stránky se načítá ze služby Google Fonts (licence OFL).
+
+## Příroda a zvěř (od verze 19)
+
+Větve, listy a jehličí (`vetve.webp`) jsou od verze 19 vlastní, vymodelované a vykreslené skriptem `zdroje/zdroj19/pec`. Potok, veverka a pták jsou nakreslené v kódu, houkání sovy (`z_sova1`, `z_sova2`) je vlastní syntéza.
+
+Srna, laň a jelen (`zver.json`, `zver_srna*.webp`, `zver_jelen*.webp`) jsou upravené modely Roe deer a Red deer ze sady [Fur Loop](https://github.com/offbyone1/fur-loop), licence CC0 1.0 (volné dílo). Kostry a pohyby v ní pocházejí z [Ultimate Animated Animal Pack](https://quaternius.com/packs/ultimateanimatedanimals.html), autor Quaternius, CC0. Laň je přepočítaná ze srny. Děkujeme.
