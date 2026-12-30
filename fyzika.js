@@ -6,7 +6,7 @@
   F.rozbal = (a, w, k) => { const o = new Float32Array(a.length), s = [0, 0, 0]; for (let i = 0; i < a.length; i++) { const j = i % w; s[j] += a[i]; o[i] = s[j] * k; } return o; };
   F.indexy = (a, n) => { const I = n > 65535 ? new Uint32Array(a.length) : new Uint16Array(a.length); let h = 0; for (let k = 0; k < I.length; k++) { const j = h - a[k]; I[k] = j; if (j >= h) h = j + 1; } return I; };
   // ---- trojúhelníky
-  let sber = [], T, V, TF, N = 0, x0, z0, nx, nz, zac, sez, zn, cas = 0, yL, yH, navic = [], DT, N0 = 0; const REZ = 90000; // místo pro trojúhelníky, které vzniknou při ničení
+  let sber = [], T, V, TF, N = 0, x0, z0, nx, nz, zac, sez, zn, cas = 0, yL, yH, navic = [], DT, N0 = 0; const REZ = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) ? 260000 : 600000; // místo pro trojúhelníky, které vzniknou při ničení; jedna řada výbuchů v garáži jich spotřebuje přes 300 000
  
   F.sklo = null; F.mrtva = null;
   F.zacni = pocetVeci => { sber = []; N = 0; F.mrtva = new Uint8Array(pocetVeci); F.sklo = new Uint8Array(pocetVeci); };
@@ -25,7 +25,7 @@
   };
   const zije = t => !DT[t] && (V[t] < 0 || !F.mrtva[V[t]]);
   // ---- změny za hry: zabij = trojúhelník zmizí, navic = přidá nové (P po devíti číslech), vrat = vše jako na začátku
-  F.zabij = t => { DT[t] = 1; }; F.vec = t => V[t]; F.vzdal = (t, x, y, z) => { const [a, b, c] = nejbl(t, x, y, z); return Math.hypot(a - x, b - y, c - z); };
+  F.zabij = t => { DT[t] = 1; }; F.ozij = t => { DT[t] = 0; }; F.volne = () => V.length - N; F.vec = t => V[t]; F.vzdal = (t, x, y, z) => { const [a, b, c] = nejbl(t, x, y, z); return Math.hypot(a - x, b - y, c - z); };
   F.navic = (P, pocet, vec, tel) => { if (N + pocet > V.length) return -1; const od = N; for (let q = 0; q < pocet; q++) { const t = N++, o = t * 9; for (let i = 0; i < 9; i++) T[o + i] = P[q * 9 + i]; V[t] = vec(q); TF[t] = tel(q) ? 1 : 0; DT[t] = 0; zn[t] = 0; yL[t] = Math.min(T[o + 1], T[o + 4], T[o + 7]); yH[t] = Math.max(T[o + 1], T[o + 4], T[o + 7]); const m = k => Math.min(T[o + k], T[o + k + 3], T[o + k + 6]), M = k => Math.max(T[o + k], T[o + k + 3], T[o + k + 6]), i0 = Math.max(0, Math.floor((m(0) - x0) / B)), i1 = Math.min(nx - 1, Math.floor((M(0) - x0) / B)), j0 = Math.max(0, Math.floor((m(2) - z0) / B)), j1 = Math.min(nz - 1, Math.floor((M(2) - z0) / B)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) (navic[j * nx + i] ||= []).push(t); } return od; };
   F.vrat = () => { DT.fill(0); N = N0; navic = new Array(nx * nz); };
   // ---- stromy: svislé válce
