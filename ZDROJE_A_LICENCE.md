@@ -93,3 +93,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 ## Zbraně a spojení (od verze 18)
 
 Tvary všech zbraní jsou vlastní, nakreslené v kódu. Názvy zbraní a filmů patří jejich vlastníkům, hra s nimi nemá nic společného. Seznam her a náhradní spojení jdou přes veřejné zkušební MQTT prostředníky EMQX a HiveMQ, do hry se z nich nic nepřebírá.
+
+## Vlastní obrázky
+
+Povrchy země, kamene a šindele (`t_dvur`, `t_prijezd`, `t_gp1` až `t_gp4`, `t_godula_zed`, `t_hlina`, `t_trava`, `t_sterk`, `t_sindel`, `t_spara`, `t_listi2`), úvodní obrázek `titul.jpg`, panoramata `pano_*`, předpočítané světlo `lm_*` a mapa `mapa.webp` jsou vlastní. Vznikly výpočtem nebo vykreslením z modelu hry, nejsou to fotografie a nic se do nich nepřevzalo. Písmo úvodní stránky se načítá ze služby Google Fonts (licence OFL).
