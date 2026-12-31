@@ -112,10 +112,10 @@
 
   // ---- krok: volá ho hra při každém snímku
   SIT.krok = dt => { if (!hraje) return; const ted = performance.now();
-    for (const p of SIT.hraci.values()) { const q = p.cil_; p.ticho = ted - p.kdy > 4000; if (p.ticho) p.lezi = 1;  posun(p, q[0], q[1], q[2], q[3], dt); p.v = q[8]; p.dup += ((p.lezi ? 1 : q[5]) - p.dup) * Math.min(1, dt * 8); p.mir += ((p.lezi ? 0 : 1) - p.mir) * Math.min(1, dt * 8); H.poza(p, dt, q[4]); p.G.visible = Math.hypot(p.x - h.x, p.z - h.z) > .5 || Math.abs(h.y - p.y) > 1.2; }
+    for (const p of SIT.hraci.values()) { const q = p.cil_; p.ticho = ted - p.kdy > 4000; if (p.ticho) p.lezi = 1;  posun(p, q[0], q[1], q[2], q[3], dt); p.v = q[8]; p.dup += ((p.lezi ? 1 : q[5]) - p.dup) * Math.min(1, dt * 8); p.mir += ((p.lezi ? 0 : 1) - p.mir) * Math.min(1, dt * 8); H.poza(p, dt, q[4]); { const k = p.lezi ? 0 : Math.max(-1, Math.min(1, q[9] || 0)); p.vk = (p.vk || 0) + (k - (p.vk || 0)) * Math.min(1, dt * 10); p.ox = Math.cos(p.a) * .42 * p.vk; p.oz = -Math.sin(p.a) * .42 * p.vk; p.G.rotation.z = -.26 * p.vk; } p.G.visible = Math.hypot(p.x - h.x, p.z - h.z) > .5 || Math.abs(h.y - p.y) > 1.2; }
     if (SIT.klient) loutky(dt);
     if (zeme > 0) { let u = 1; if (N.rez !== 'proti') for (const p of [...SIT.hraci.values(), ...H.parta]) if (!p.lezi && Math.hypot(p.x - h.x, p.z - h.z) < 1.8 && Math.abs(p.y - h.y) < 1.5) u = 3; if ((zeme -= dt * u) <= 0) { zeme = 0; H.pusSmrt(); if (N.rez === 'proti') { const [x, z, a] = SIT.misto(); Object.assign(h, { x, z, y: H.F.podlaha(x, z, 6).y, yaw: a, vx: 0, vz: 0, vy: 0 }); } H.hud(); } }
-    if ((tikP -= dt) < 0) { tikP = .066; posli('p', [z2(h.x), z2(h.y), z2(h.z), z2(h.yaw), z2(h.pit), h.dup ? 1 : 0, H.zi(), Math.ceil(h.zdr), z2(h.lez ? 1 : Math.hypot(h.vx, h.vz))]); panel(); }
+    if ((tikP -= dt) < 0) { tikP = .066; posli('p', [z2(h.x), z2(h.y), z2(h.z), z2(h.yaw), z2(h.pit), h.dup ? 1 : 0, H.zi(), Math.ceil(h.zdr), z2(h.lez ? 1 : Math.hypot(h.vx, h.vz)), z2((h.vo || 0) / .42)]); panel(); }
     if (!SIT.klient && (tikS -= dt) < 0) { tikS = .08; posli('s', balik()); if (N.rez !== 'proti' && h.zdr <= 0 && [...SIT.hraci.values()].every(p => p.lezi)) return dohrano(); }
     // co je rozbité u jednoho, je rozbité u všech
     if ((tikV -= dt) < 0) { tikV = 2.5; const n = []; H.S.veci.forEach((v, i) => { if (v.z <= 0 && !znicene.has(i)) { znicene.add(i); n.push(i); } }); if (n.length) posli('vec', n); }
