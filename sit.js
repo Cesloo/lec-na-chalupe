@@ -79,6 +79,8 @@
       case 'odm': H.odmena(d[0], d[1], d[2], !!d[3]); return;
       case 'lec': H.prevezmi({ lec: d[0] }); H.hlas('Leč ' + d[0], d[1]); H.hud(); return;
       case 'hlas': H.hlas(d[0], d[1]); if (h.zdr > 0) h.zdr = Math.min(100, h.zdr + 35); return;
+      case 'uk': UKOLY.prijmi(d); return;
+      case 'ukH': UKOLY.konec(d[0] === 'zas' ? 'zas' : 'gar', !!d[1]); return;
       case 'konec': hraje = false; H.konec(); vysledek(); return; } }
   const Z = (k, l = 0) => window.ZVUK.hraj(k, l);
 
